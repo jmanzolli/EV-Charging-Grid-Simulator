@@ -1,11 +1,12 @@
 import numpy as np
 import pandas as pd
+from loaders.omie import load_omie_price24_xls
 from ev_smart_charging import (
     build_model_from_bau, solve_model, extract_solution, plot_results
 )
 
 # 1) Load BAU (minute x vehicles, kW)
-bau_df = pd.read_excel("perfis_minuto_a_minuto_agosto2020.xlsx",
+bau_df = pd.read_excel("Datasets/perfis_minuto_a_minuto_agosto2020.xlsx",
                        sheet_name=0).select_dtypes("number")
 bau_df.index = pd.RangeIndex(0, len(bau_df))   # minute rows
 
@@ -15,8 +16,13 @@ def expand_hourly_to_T(price24, T):
     hour_idx = (np.floor(np.arange(T) * 24 / T)).astype(int)
     return price24[hour_idx]
 
-price24 = pd.read_excel("INT_PBC_EV_H_1_01_08_2021_01_08_2021.XLS",
-                        sheet_name=0).select_dtypes("number").iloc[:,0].to_numpy()
+"""price24 = pd.read_excel("INT_PBC_EV_H_1_01_08_2021_01_08_2021.XLS",
+                        sheet_name=0).select_dtypes("number").iloc[:,0].to_numpy()"""
+
+price24 = load_omie_price24_xls("Datasets/INT_PBC_EV_H_1_01_08_2021_01_08_2021.XLS").to_numpy()
+print("price24 length:", len(price24), "| first/last:", price24[0], price24[-1])
+
+
 price_minute = pd.Series(expand_hourly_to_T(price24, len(bau_df)), index=bau_df.index)
 
 # 3) Baseload per minute (measured or synthetic). Example synthetic:
