@@ -18,6 +18,17 @@ This repository provides a **minimal, reusable** Pyomo model that schedules char
 - `plot_results(...)` — quick plots: price, baseload vs feeder, headroom, BAU vs OPT aggregate, per-vehicle OPT, and an ON/OFF heatmap. Pass a `save_prefix` to write PNGs.
 
 The script includes a **toy demo** at the bottom you can run directly.
+---
+
+
+## Datasets
+
+Some scripts expect the datasets to be located in the `Datasets/` folder, for example:
+
+- `Datasets/perfis_minuto_a_minuto_agosto2020.xlsx`
+- `Datasets/INT_PBC_EV_H_1_01_08_2021_01_08_2021.XLS`
+
+Make sure the file paths in `main.py` match your local folder structure.
 
 ---
 
@@ -27,4 +38,16 @@ The script includes a **toy demo** at the bottom you can run directly.
 python -m venv .venv
 source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -U pip
-pip install pyomo pandas numpy matplotlib
+pip install pyomo pandas numpy matplotlib openpyxl xlrd ipykernel
+
+---
+
+
+## Datasets
+
+Some scripts expect the datasets to be located in the `Datasets/` folder`.
+
+Make sure the file paths in `main.py` match your local folder structure.
+
+
+
