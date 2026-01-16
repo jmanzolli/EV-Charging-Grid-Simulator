@@ -10,6 +10,9 @@ bau_df = pd.read_excel("Datasets/perfis_minuto_a_minuto_agosto2020.xlsx",
                        sheet_name=0).select_dtypes("number")
 bau_df.index = pd.RangeIndex(0, len(bau_df))   # minute rows
 
+print(f"T = {len(bau_df)} minutes | V = {bau_df.shape[1]} vehicles") # Sanity check do BAU  e.g., T=1440, V=100  
+
+
 # 2) Build price per minute (if you have hourly price)
 def expand_hourly_to_T(price24, T):
     price24 = np.asarray(price24, dtype=float)
