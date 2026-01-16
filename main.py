@@ -23,7 +23,8 @@ def expand_hourly_to_T(price24, T):
                         sheet_name=0).select_dtypes("number").iloc[:,0].to_numpy()"""
 
 price24 = load_omie_price24_xls("Datasets/INT_PBC_EV_H_1_01_08_2021_01_08_2021.XLS").to_numpy()
-print("price24 length:", len(price24), "| first/last:", price24[0], price24[-1])
+price24 = price24 / 1000.0  # convert from €/MWh to €/kWh
+print("price24 length:", len(price24), "|price24 (EUR/kWh) first/last:", price24[0], price24[-1])
 
 
 price_minute = pd.Series(expand_hourly_to_T(price24, len(bau_df)), index=bau_df.index)
