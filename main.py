@@ -50,7 +50,13 @@ p_opt, x_opt, kpi = extract_solution(m)
 print(kpi)  # total_cost_usd, system_peak_kw, per-vehicle E and K
 
 # 6) Plots (also saves PNGs when you pass a prefix)
-plot_results(m, p_opt, x_opt, save_prefix="coimbra_day1")
+from pathlib import Path
+
+out_dir = Path("results")
+out_dir.mkdir(exist_ok=True)
+
+save_prefix = str(out_dir / "coimbra_day1")
+plot_results(m, p_opt, x_opt, save_prefix=save_prefix)
 
 # If you want to display figures interactively:
 import matplotlib.pyplot as plt
