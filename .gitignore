@@ -55,3 +55,7 @@ optimized_results.xlsx
 *.parquet
 *.feather
 *.h5
+
+# Simulation outputs
+results/
+
