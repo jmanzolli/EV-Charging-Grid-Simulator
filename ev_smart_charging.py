@@ -148,11 +148,26 @@ def plot_results(m, p_opt: pd.DataFrame, x_opt: pd.DataFrame, save_prefix: str |
     agg_opt = p_opt.sum(axis=1)
 
     # 1) Price
-    plt.figure()
+    """plt.figure()
     plt.plot(price.values)
-    plt.title("Energy Price ($/kWh) per Minute")
+    plt.title("Energy Price (EUR/kWh) per Minute")
     plt.xlabel("Minute")
-    plt.ylabel("Price ($/kWh)")
+    plt.ylabel("Price (EUR/kWh)")
+    plt.tight_layout()
+    if save_prefix: plt.savefig(f"{save_prefix}_price.png", dpi=150)
+    """
+    # 1) Price
+
+    plt.figure()
+    T = len(price)
+    dt_minutes = ctx["dt_minutes"]
+    t_hours = np.arange(T) * (dt_minutes / 60.0)
+
+    plt.step(t_hours, price.values, where="post")
+    plt.title("Energy Price (EUR/kWh)")
+    plt.xlabel("Hour")
+    plt.ylabel("Price (EUR/kWh)")
+    plt.xlim(0, 24)
     plt.tight_layout()
     if save_prefix: plt.savefig(f"{save_prefix}_price.png", dpi=150)
 
