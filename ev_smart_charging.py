@@ -68,6 +68,12 @@ def build_model_from_bau(
     m.p = Var(m.V, m.T, domain=NonNegativeReals)  # kW
     m.x = Var(m.V, m.T, domain=Binary)            # 1 if charging at minute t
 
+    # NEW: peak variable
+
+    m.P_peak = Var(domain=NonNegativeReals)
+    
+    # Constraints
+
     def energy_rule(m, v):
         return sum(m.p[v, t] * dt_h for t in m.T) == m.E[v]
     m.energy = Constraint(m.V, rule=energy_rule)
@@ -87,6 +93,23 @@ def build_model_from_bau(
     def obj_rule(m):
         return sum(m.price[t] * dt_h * sum(m.p[v, t] for v in m.V) for t in m.T)
     m.obj = Objective(rule=obj_rule, sense=minimize)
+
+    # NEW: peak definition constraint
+
+    def peak_def_rule(m, t):
+        return m.P_peak >= sum(m.p[v, t] for v in m.V)
+    m.peak_def = Constraint(m.T, rule=peak_def_rule)
+
+    # NEW: objective with peak penalty
+    lambda_peak = 0.5  # adjust this weight
+
+    def obj_rule(m):
+        energy_cost = sum(m.price[t] * dt_h * sum(m.p[v, t] for v in m.V) for t in m.T)
+        peak_penalty = lambda_peak * m.P_peak
+        return energy_cost + peak_penalty
+    m.obj = Objective(rule=obj_rule, sense=minimize)
+
+
 
     # stash some arrays for plotting convenience (not required, but handy)
     m._plot_ctx = dict(
@@ -111,7 +134,7 @@ def solve_model(m, preferred_solvers=("gurobi", "glpk", "cbc")):
             pass
     if solver is None:
         raise RuntimeError("No MILP solver available (tried: {}).".format(", ".join(preferred_solvers)))
-    res = solver.solve(m, tee=False)
+    res = solver.solve(m, tee=True)
     return res
 
 def extract_solution(m) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
@@ -120,7 +143,7 @@ def extract_solution(m) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     x = pd.DataFrame({v: [value(m.x[v, t]) for t in T] for v in V}, index=T, columns=V)
     total_cost = float(value(m.obj))
     peak_kw = float((p.sum(axis=1)).max())
-    out = dict(total_cost_usd=total_cost, system_peak_kw=peak_kw,
+    out = dict(total_cost_eur=total_cost, system_peak_kw=peak_kw,
                energy_kwh_per_vehicle={v: float(value(m.E[v])) for v in V},
                minutes_per_vehicle={v: int(value(m.K[v])) for v in V})
     return p, x, out
@@ -265,7 +288,7 @@ if __name__ == "__main__":
     dt_h = 1/60.0
     # BAU & OPT cost comparison
     bau_cost = float((bau.sum(axis=1) * price * dt_h).sum())
-    opt_cost = float(kpi["total_cost_usd"])
+    opt_cost = float(kpi["total_cost_eur"])
     print(f"BAU cost: ${bau_cost:.4f} | OPT cost: ${opt_cost:.4f} | Saving: ${bau_cost - opt_cost:.4f}")
     print(f"System peak (kW): {kpi['system_peak_kw']:.2f}")
 
