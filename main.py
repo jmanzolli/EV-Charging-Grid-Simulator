@@ -2,13 +2,17 @@ import numpy as np
 import pandas as pd
 
 from loaders.omie import load_omie_price24_xls
+#from loaders.bau import build_bau_loader as bau_loader
+
 from ev_smart_charging import (
     build_model_from_bau, solve_model, extract_solution, plot_results
 )
 # 0) ---------- Config ----------
-DAY = "2025-02-28"  #
+DAY = "2024-10-18" 
 
 BAU_PATH = f"Datasets/bau_by_connector_{DAY}.parquet"
+
+
 OMIE_XLS_PATH = "Datasets/INT_PBC_EV_H_1_01_08_2021_01_08_2021.XLS"
 
 FEEDER_LIMIT_KW = 500.0
@@ -21,11 +25,12 @@ MIN_ON_THRESHOLD = 1e-6
 
 # 1) Load BAU (minute x vehicles, kW)
 
-#bau_df = pd.read_excel("Datasets/perfis_minuto_a_minuto_agosto2020.xlsx",
-#                       sheet_name=0).select_dtypes("number")
-#bau_df.index = pd.RangeIndex(0, len(bau_df))   # minute rows
+bau_df = pd.read_excel("Datasets/perfis_minuto_a_minuto_agosto2020.xlsx",
+                       sheet_name=0).select_dtypes("number")
+bau_df.index = pd.RangeIndex(0, len(bau_df))   # minute rows
 
 bau_df = pd.read_parquet(BAU_PATH)
+
 
 print(f"T = {len(bau_df)} minutes | V = {bau_df.shape[1]} vehicles") # Sanity check do BAU  e.g., T=1440, V=100  
 print("BAU shape:", bau_df.shape)
