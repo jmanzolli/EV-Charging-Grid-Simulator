@@ -68,11 +68,29 @@ def build_model_from_bau(
     m.p = Var(m.V, m.T, domain=NonNegativeReals)  # kW
     m.x = Var(m.V, m.T, domain=Binary)            # 1 if charging at minute t
 
+    # New: cálculo da duração mínima necessária
+
+    min_duration = {
+        v: E_kwh[v] / (pmax_kw[v] * dt_h)   # minutos necessários
+        for v in vehicles
+    
+    }
+
+    # NEW: parâmetro booleano needs15
+
+    needs_15 = {
+        v: int(min_duration[v] > 15)
+        for v in vehicles
+    }
+    
+    m.needs_15 = Param(m.V, initialize=needs_15, mutable=False)
+
+
     # NEW: peak variable
 
     m.P_peak = Var(domain=NonNegativeReals)
     
-    # Constraints
+     # ----------------- Constraints -----------------
 
     def energy_rule(m, v):
         return sum(m.p[v, t] * dt_h for t in m.T) == m.E[v]
@@ -100,8 +118,15 @@ def build_model_from_bau(
         return m.P_peak >= sum(m.p[v, t] for v in m.V)
     m.peak_def = Constraint(m.T, rule=peak_def_rule)
 
+    # NEW: restrição condicional de mínimo de 15 minutos
+
+    MIN_ON = 15
+    def min_on_rule(m, v):
+        return sum(m.x[v, t] for t in m.T) >= MIN_ON * m.needs_15[v]
+    m.min_on = Constraint(m.V, rule=min_on_rule)
+
     # NEW: objective with peak penalty
-    lambda_peak = 0.5  # adjust this weight
+    lambda_peak = 0.1  # adjust this weight
 
     def obj_rule(m):
         energy_cost = sum(m.price[t] * dt_h * sum(m.p[v, t] for v in m.V) for t in m.T)
