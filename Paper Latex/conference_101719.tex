@@ -1,0 +1,328 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\graphicspath{{generated/}}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{A Digital Framework for Evaluating Smart Charging Flexibility and Tariff Design in an Urban EV Charging Hub}
+
+\author{
+\IEEEauthorblockN{Lucélio Costa}
+\IEEEauthorblockA{
+\textit{Department of Electrical and} \\
+\textit{Computer Engineering} \\
+\textit{University of Coimbra} \\
+Coimbra, Portugal \\
+lucelio.costa@student.uc.pt
+}
+\and
+\IEEEauthorblockN{Valdemar Abril}
+\IEEEauthorblockA{
+\textit{Department of Electrical and} \\
+\textit{Computer Engineering} \\
+\textit{Instituto Superior Técnico} \\
+Lisbon, Portugal \\
+email@domain.pt
+}
+\and
+\IEEEauthorblockN{Jônatas Augusto Manzolli}
+\IEEEauthorblockA{
+\textit{Department of Civil Engineering} \\
+\textit{McGill University} \\
+Montreal, QC, Canada \\
+jonatas.manzolli@mcgill.ca
+}
+\and
+\IEEEauthorblockN{Álvaro Gomes}
+\IEEEauthorblockA{
+\textit{Department of Electrical and} \\
+\textit{Computer Engineering} \\
+\textit{University of Coimbra} \\
+Coimbra, Portugal \\
+agomes@deec.uc.pt
+}
+\and
+\IEEEauthorblockN{Paulo G. Pereirinha}
+\IEEEauthorblockA{
+\textit{Department of Electrical Engineering} \\
+\textit{Polytechnic Institute of Coimbra} \\
+Coimbra, Portugal \\
+ppereiri@isec.pt
+}
+}
+
+\maketitle
+
+\begin{abstract}
+This paper presents a session-based framework for evaluating smart charging, peak reduction, tariff design, and grid impacts in a public EV charging hub in Coimbra, Portugal. Using real charging sessions, OMIE price data, and representative weekday baseload profiles, we compare business-as-usual charging with cost-optimized and peak-minimizing scenarios that preserve each session's observed start time. On the detailed study day, cost optimization lowers procurement cost by up to 2.2\%, while a peak-minimizing flexible scenario reduces the EV charging peak from 244.5 to 132.5 kW. Grid validation with pandapower shows that peak-oriented control also lowers transformer loading from 39.1\% to 25.1\%. A three-day sensitivity sample confirms that the cost-optimized scenarios consistently reduce cost by 0.8\% to 2.3\%. A flat tariff equal to the average daily TOU price improves operator margin, but only 22\% of sessions are cheaper for users than direct TOU charging.
+\end{abstract}
+
+\begin{IEEEkeywords}
+electric vehicles, smart charging, tariff design, charging flexibility, mixed-integer optimization
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Electric vehicles (EVs) are central to current decarbonization strategies because they can reduce transport-sector emissions and shift energy demand toward increasingly cleaner electricity systems \cite{ieaGlobalEVOutlook2025}. However, uncontrolled charging can also create concentrated demand peaks at the distribution level, where feeders and transformers are most vulnerable \cite{Knezovic2015, Tayri2025}. This challenge is particularly relevant for public charging infrastructure, where operators serve multiple users with heterogeneous charging durations, power levels, and arrival patterns.
+
+Smart charging is therefore attractive for two reasons. First, it can reduce electricity procurement costs by aligning charging with time-varying prices \cite{international_renewable_energy_agency_demand-side_2019, Crozier2020}. Second, it can reshape demand without requiring users to change travel behavior drastically. Yet the feasibility of these strategies depends on how much temporal flexibility users are willing to provide and whether the resulting savings are sufficient to create a viable business model for charging-station owners.
+
+This paper focuses on that operational question. Using real charging sessions from Coimbra, Portugal, we compare the current charging pattern with cost-oriented and peak-oriented alternatives that preserve observed charging starts. Some scenarios keep the original end time, while others allow the charging window to extend by 30 or 60 minutes. In all optimized scenarios, the model may also reduce session charging power by spreading the same energy over more active charging minutes. We then evaluate a simple tariff design in which the EV user pays a flat tariff equal to the average daily time-of-use (TOU) energy price, while the charging operator optimizes fleet charging to reduce procurement cost.
+
+The contribution of the paper is fourfold. First, we provide a reproducible session-based smart-charging workflow that starts from real event data rather than stylized demand traces. Second, we compare cost-oriented and peak-oriented charging control under fixed-start constraints. Third, we quantify whether flexibility is achieved mainly through time shifting or through power reduction. Fourth, we assess not only operational savings but also user willingness, operator profitability, and grid-side impacts under a flat-tariff contract and a multi-day sensitivity sample.
+
+\section{Literature Review}
+
+The distribution-grid impacts of EV charging are well documented. Uncontrolled charging tends to coincide with existing peak-load periods and can contribute to transformer overloading, voltage deviations, and reinforcement needs in distribution feeders \cite{Antoun2020, ahmed_impact_2021, Li2024}. These impacts are highly local and depend on feeder topology, baseline demand, and the spatial concentration of charging events, which makes neighborhood- and hub-level studies especially important \cite{Hartvigsson2022, Singh2024}.
+
+Smart charging is widely proposed as a mitigation strategy because EV charging is intrinsically flexible when connection time exceeds the minimum time required to deliver the requested energy \cite{international_renewable_energy_agency_demand-side_2019}. Prior work has shown that coordinated charging can reduce costs and relieve local stress, but many studies either use synthetic travel behavior or focus on system-wide scenarios rather than operational decisions at existing public charging sites \cite{Crozier2020}. There is also less evidence on whether economically attractive smart-charging schemes remain acceptable to users once tariff design and service constraints are considered together.
+
+This study addresses that gap by analyzing real sessions at the charger-event level. Instead of assuming idealized batteries or generic travel patterns, the model uses observed connection times, delivered energy, and connector-level charging capabilities. This makes it possible to quantify the direct trade-off between operator savings and the inconvenience imposed on users when additional flexibility is requested.
+
+\section{Methodology}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{framework_figure.png}
+\caption{Methodological framework of the study. The workflow starts from EV charging sessions, electricity price data, and baseload/grid information; proceeds through data preparation, scenario definition, and optimization; and ends with integrated operational, tariff, and grid-impact assessment.}
+\label{fig:framework}
+\end{figure*}
+
+\subsection{Data and Case-Study Setup}
+
+The analysis uses real public charging sessions from Coimbra stored in the repository as a cleaned session table. The detailed results focus on the busiest day in the dataset, 28 February 2025. After removing duplicated records that correspond to the same physical charging event, the study day contains 98 sessions, 13 active connectors, and 2406.2 kWh of delivered energy. To test robustness, the workflow is also extended to the three busiest available days: 28 February 2025, 4 April 2025, and 28 March 2025.
+
+Each charging session is represented by an observed start time, an observed end time, an energy requirement, and a connector-specific charging-power limit. The power limit is obtained from the largest available value among the observed average session power, the session-rated power field, and the connector's observed maximum rated power in the dataset, which avoids infeasible optimization instances caused by underestimating the charger capacity.
+
+The charging cost signal is taken from the Portuguese OMIE day-ahead hourly price profile stored in the repository. The 24 hourly prices are expanded to a minute-level TOU vector. Although the charging sessions correspond to 2025 and the available OMIE file corresponds to 1 August 2021, this setup is sufficient for comparing operating strategies within a common daily price pattern. The flat tariff offered to EV users is defined as the arithmetic mean of that daily TOU vector, which yields a fixed price of 0.0769 EUR/kWh.
+
+To add a grid-performance layer, the aggregate EV charging profiles are also passed through a simplified pandapower network already available in the repository. The validation model represents a dedicated EV hub connected through a single transformer. A real baseload proxy is taken from the minute-by-minute profile workbook in the repository. Representative weekday baseload curves are constructed by averaging all available August 2020 profiles with the same weekday, and the matching weekday profile is assigned to each study day.
+
+\subsection{Scenario Definition}
+
+Six operating scenarios are evaluated.
+
+\begin{enumerate}
+\item \textbf{Business-as-usual (BAU)}: each session follows the observed start and end times, and the delivered power is reconstructed as a constant average power over the observed charging window.
+\item \textbf{Optimized, fixed end time}: the observed start time is preserved and charging must begin at the first observed charging minute, but the power profile may vary within the original connection window.
+\item \textbf{Optimized, +30 min flexibility}: the observed start time is preserved, but the charging window may extend up to 30 minutes beyond the observed end time.
+\item \textbf{Optimized, +60 min flexibility}: identical to the previous case, but with up to 60 minutes of additional flexibility.
+\item \textbf{Peak-min, fixed end time}: observed start and end times are preserved, but the optimization objective prioritizes minimizing the daily charging peak.
+\item \textbf{Peak-min, +60 min flexibility}: observed start times are preserved and the charging window may extend by 60 minutes, while peak minimization is prioritized.
+\end{enumerate}
+
+For the cost-oriented scenarios, the feeder limit is defined by the observed daily maximum of aggregate EV demand plus the representative baseload. The peak-oriented scenarios use the same physical feeder representation, but their objective prioritizes peak reduction rather than energy-cost minimization.
+
+\subsection{Optimization Model}
+
+Let $\mathcal{S}$ be the set of charging sessions and $\mathcal{T}$ the set of one-minute time steps in the day. For each session $s \in \mathcal{S}$, the model decides charging power $p_{s,t}$ and a continuous auxiliary utilization variable $x_{s,t} \in [0,1]$.
+
+For the cost-oriented scenarios, the procurement-cost minimization objective is
+\begin{equation}
+\min \sum_{t \in \mathcal{T}} c_t \Delta t \sum_{s \in \mathcal{S}} p_{s,t},
+\end{equation}
+where $c_t$ is the TOU energy price and $\Delta t$ is one minute expressed in hours.
+
+The model enforces the required energy for each session:
+\begin{equation}
+\sum_{t \in \mathcal{T}} p_{s,t}\Delta t = E_s \qquad \forall s \in \mathcal{S}.
+\end{equation}
+
+Charging is only allowed during the available window defined by the observed start time and the scenario-specific end time:
+\begin{equation}
+0 \le p_{s,t} \le P_s^{\max} A_{s,t}, \qquad 0 \le x_{s,t} \le A_{s,t},
+\end{equation}
+where $A_{s,t}$ is a binary availability parameter.
+
+Power and utilization are linked by
+\begin{equation}
+p_{s,t} \le P_s^{\max} x_{s,t},
+\end{equation}
+and the model also imposes a small lower bound on power whenever $x_{s,t}$ is positive:
+\begin{equation}
+p_{s,t} \ge \alpha P_s^{\max} x_{s,t},
+\end{equation}
+with $\alpha = 0.01$ in this study.
+
+To preserve the observed charging start, all optimized scenarios impose
+\begin{equation}
+x_{s,t_s^{\text{start}}} = 1 \qquad \forall s \in \mathcal{S},
+\end{equation}
+where $t_s^{\text{start}}$ is the observed start minute of session $s$.
+
+Finally, aggregate charging power must remain feasible with respect to feeder headroom:
+\begin{equation}
+\sum_{s \in \mathcal{S}} p_{s,t} \le F - L_t
+\qquad \forall t \in \mathcal{T}.
+\end{equation}
+
+For the peak-minimizing scenarios, an auxiliary variable $z$ represents the maximum aggregate EV demand and is enforced through
+\begin{equation}
+\sum_{s \in \mathcal{S}} p_{s,t} \le z
+\qquad \forall t \in \mathcal{T}.
+\end{equation}
+The objective then becomes
+\begin{equation}
+\min \; \beta z + \sum_{t \in \mathcal{T}} c_t \Delta t \sum_{s \in \mathcal{S}} p_{s,t},
+\end{equation}
+where $\beta$ is a large scalar weight. In the implemented code, $\beta = 1000$, which makes peak reduction the dominant term while still favoring lower-cost solutions among schedules with similar peaks.
+
+\subsection{Tariff and Participation Assessment}
+
+The tariff experiment assumes that EV users pay a flat energy tariff equal to the average TOU price:
+\begin{equation}
+\bar{c} = \frac{1}{|\mathcal{T}|}\sum_{t \in \mathcal{T}} c_t.
+\end{equation}
+
+Under this contract, the total revenue for the charging-station owner is
+\begin{equation}
+R = \bar{c}\sum_{s \in \mathcal{S}} E_s,
+\end{equation}
+and the operator margin under scenario $k$ is
+\begin{equation}
+\Pi_k = R - \sum_{t \in \mathcal{T}} c_t \Delta t \sum_{s \in \mathcal{S}} p^{(k)}_{s,t}.
+\end{equation}
+
+User willingness is evaluated against a direct TOU benchmark. For each session $s$, the user is marked as financially willing to adopt the flat tariff if
+\begin{equation}
+\bar{c}E_s \le C^{\text{BAU}}_s,
+\end{equation}
+where $C^{\text{BAU}}_s$ is the energy cost of that session under the observed BAU charging profile and the minute-level TOU price. This criterion does not capture non-monetary inconvenience; for the flexible scenarios, inconvenience is assessed separately through the amount of charging shifted beyond the observed end time.
+
+\subsection{Power-Gap and Grid Metrics}
+
+To distinguish between flexibility achieved through longer charging windows and flexibility achieved through lower charging power, we compute a session-level power-gap indicator:
+\begin{equation}
+g_s = 1 - \frac{\bar{P}^{\text{opt}}_s}{\bar{P}^{\text{BAU}}_s},
+\end{equation}
+where $\bar{P}^{\text{BAU}}_s$ is the average power of session $s$ in the reconstructed BAU profile and $\bar{P}^{\text{opt}}_s$ is the average power over the active charging minutes in the optimized profile. We report both the share of sessions with a positive power gap and the mean gap among affected sessions.
+
+At the grid level, the repository's pandapower routine is applied to the aggregate EV profile of each scenario. From that validation layer we report maximum transformer loading, the share of sampled time steps with loading above 35\%, and the minimum per-unit voltage at the low-voltage bus.
+
+\section{Results and Discussion}
+
+\subsection{Operational Effects of Smart Charging}
+
+Fig.~\ref{fig:profiles} compares the business-as-usual profile with the three cost-oriented scenarios in a cleaner four-panel layout. The primary effect of cost optimization is a redistribution of energy toward lower-price periods without changing the observed peak.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{aggregate_profiles.pdf}
+\caption{Vertical four-panel comparison of the aggregate charging profiles. Panel (a) shows the reconstructed business-as-usual case, while panels (b)--(d) compare the cost-oriented scenarios against the BAU reference together with the TOU price profile.}
+\label{fig:profiles}
+\end{figure}
+
+Table~\ref{tab:operations} summarizes the main operational indicators. The fixed-end cost-oriented scenario reduces daily procurement cost from 185.21 EUR to 183.79 EUR, a reduction of 0.77\%. Allowing 30 minutes of extra flexibility lowers cost further to 182.32 EUR (-1.56\%), and 60 minutes of flexibility achieves 181.09 EUR (-2.22\%). These results indicate that even modest departure flexibility creates measurable cost savings when power is already being optimized.
+
+\begin{table*}[!t]
+\caption{Operational and Economic Summary}
+\label{tab:operations}
+\centering
+\setlength{\tabcolsep}{4pt}
+\input{generated/operations_summary.tex}
+\end{table*}
+
+The flexibility scenarios also quantify the operational burden placed on users. In the cost-oriented +30 minute case, 64.3\% of sessions require at least some charging after the observed end time, with an average delay of 9.7 minutes among affected sessions. In the cost-oriented +60 minute case, 71.4\% of sessions are affected, and the average delay rises to 13.4 minutes. The power-gap indicators show that only 3.1\% of sessions experience a lower average charging power than in BAU in the cost-oriented flexible cases. In this dataset, cost-oriented flexibility is therefore obtained mainly through longer charging duration rather than broad reductions in session power.
+
+Fig.~\ref{fig:peak} isolates the peak-minimizing scenarios. The fixed-window peak-minimizing case lowers the EV charging peak from 244.5 to 179.2 kW while still reducing procurement cost by 0.59\%. Allowing 60 minutes of flexibility deepens the peak reduction to 132.5 kW, but raises procurement cost slightly above BAU by 0.53\%.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{peak_comparison.pdf}
+\caption{Peak-minimization results for the detailed day. The left panel compares EV charging peaks, and the right panel shows the corresponding transformer-loading outcomes.}
+\label{fig:peak}
+\end{figure}
+
+\subsection{Grid-Level Validation}
+
+Table~\ref{tab:grid} reports the pandapower validation metrics under the representative weekday baseload. The cost-oriented scenarios leave maximum transformer loading unchanged at 39.13\%, but increase the share of sampled time steps above the 35\% loading threshold from 4.5\% in BAU to 23.3\% in the +60 minute case. By contrast, the peak-minimizing scenarios materially improve the grid indicators: the fixed-window peak-minimizing case reduces maximum transformer loading to 32.38\%, and the flexible peak-minimizing case reduces it further to 25.09\%, while both eliminate sampled periods above the 35\% threshold.
+
+\begin{table}[!t]
+\caption{Grid-Validation Summary}
+\label{tab:grid}
+\centering
+\setlength{\tabcolsep}{4pt}
+\input{generated/grid_summary.tex}
+\end{table}
+
+These results are important for interpretation. Cost-oriented schedules are economically attractive, but they do not automatically improve every grid indicator. Instead, they keep the same maximum loading while increasing the time spent near the upper part of the allowable operating range. Peak-oriented schedules, in contrast, clearly reduce transformer stress and slightly improve the minimum voltage. This finding reinforces the value of assessing optimization results not only through cost but also through grid-side performance indicators.
+
+\subsection{Tariff Design, User Willingness, and Operator Profitability}
+
+The user-side picture is mixed. Table~\ref{tab:customers} shows that only 22\% of sessions are cheaper under the flat tariff than under direct TOU charging. Total customer savings are nearly zero (+0.20 EUR over the whole day), and the median customer experiences a loss of about 0.09 EUR per session. In other words, the average-price flat tariff is approximately revenue-neutral in aggregate but does not distribute benefits evenly across users.
+
+\begin{table}[!t]
+\caption{Customer-Willingness Summary}
+\label{tab:customers}
+\centering
+\setlength{\tabcolsep}{3pt}
+\input{generated/customer_summary.tex}
+\end{table}
+
+This result is important for program design. The flexible scenarios increase operator margin by 1.48 EUR/day and 2.70 EUR/day relative to the fixed-end optimized case, but that extra surplus is spread over many delayed sessions. If the incremental margin were redistributed uniformly among affected users, it would correspond to only a few euro cents per delayed session on the analyzed day. Therefore, while smart charging is clearly beneficial for the operator, user participation in flexibility programs may require either a better-targeted tariff, explicit flexibility payments, or non-price value propositions such as reserved charging access.
+
+\subsection{Tariff Sensitivity Analysis}
+
+To evaluate the potential gains available to the charging-station owner, Fig.~\ref{fig:tariff} varies the flat tariff between 85\% and 115\% of the average daily TOU price. Operator margin increases almost linearly with the flat tariff, while the share of users who would pay less than under direct TOU charging declines as the flat tariff rises.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{tariff_sensitivity.pdf}
+\caption{Tariff-sensitivity analysis. The upper panel shows operator margin by scenario, and the lower panel shows the share of users whose flat-tariff payment is below their business-as-usual TOU payment.}
+\label{fig:tariff}
+\end{figure}
+
+The sensitivity analysis clarifies the economic room available to the operator. At the average tariff, the cost-oriented fixed-window scenario yields a margin of 1.21 EUR/day and the cost-oriented +60 minute scenario yields 3.92 EUR/day. If the flat tariff is increased by 10\% relative to the daily average TOU price, those margins rise to 19.71 EUR/day and 22.42 EUR/day, respectively. Table~\ref{tab:tariff} summarizes the break-even tariffs, which are approximately 0.0764 EUR/kWh and 0.0753 EUR/kWh for the two cost-oriented benchmark scenarios.
+
+\begin{table}[!t]
+\caption{Tariff-Sensitivity Summary}
+\label{tab:tariff}
+\centering
+\setlength{\tabcolsep}{4pt}
+\input{generated/tariff_sensitivity.tex}
+\end{table}
+
+This result shows the basic trade-off of the tariff scheme. Lower flat tariffs are attractive to more users but quickly erode operator profitability. In the tested range, the willing-user share falls from about 69\% at 85\% of the average TOU price to about 20\% at 115\% of that benchmark. A practically useful participation program will therefore need a tariff or compensation structure that shares some of the flexibility value with users.
+
+\subsection{Multi-Day Sensitivity Sample}
+
+To move beyond a single operating day, Table~\ref{tab:multiday} summarizes the three-day sensitivity sample built from the busiest days in the dataset. Across these days, the cost-oriented fixed-window scenario reduces procurement cost by about 0.8\% on average, the +30 minute scenario by about 1.6\%, and the +60 minute scenario by about 2.3\%. The mean transformer-loading maximum remains around 40.45\%, indicating that the economic benefits are fairly stable across the sample while the charging peak remains essentially unchanged in the cost-oriented cases.
+
+\begin{table}[!t]
+\caption{Multi-Day Sensitivity Summary}
+\label{tab:multiday}
+\centering
+\setlength{\tabcolsep}{4pt}
+\input{generated/multiday_summary.tex}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{multiday_summary.pdf}
+\caption{Multi-day sensitivity sample for the cost-oriented scenarios. The left panel shows the distribution of cost changes relative to BAU, and the right panel shows the corresponding peak-demand distribution.}
+\label{fig:multiday}
+\end{figure}
+
+\subsection{Implications}
+
+Three implications follow from the results. First, preserving observed session starts while optimizing cost already captures a meaningful share of the available procurement-cost reduction, which makes fixed-window smart charging a pragmatic first step for operators. Second, additional end-time flexibility improves economics, but the gains are incremental and are achieved mostly through longer charging durations rather than widespread reductions in session power. Third, dedicated peak-minimization scenarios can materially improve grid indicators, but they may require additional user flexibility and do not necessarily minimize energy cost. Fourth, a flat tariff based on the daily average TOU price is a poor proxy for willingness to participate because it creates winners and losers across sessions even when it is close to neutral in aggregate.
+
+\section{Conclusion}
+
+This paper presented a session-based smart-charging framework for evaluating operational flexibility, power modulation, tariff design, and grid impacts in a public charging hub. Using real data from Coimbra and representative weekday baseload profiles, the analysis showed that cost-oriented optimization within existing connection windows reduces daily procurement cost by 0.8\%, and allowing 30 or 60 minutes of additional end-time flexibility increases savings to 1.6\% and 2.2\%, respectively, without reducing the charging peak.
+
+The peak-minimizing scenarios showed that the EV charging peak can be reduced from 244.5 to 179.2 kW with no end-time flexibility and to 132.5 kW with 60 minutes of flexibility, while also lowering transformer loading. The tariff analysis further showed that a flat tariff equal to the average TOU price can make smart charging profitable for the station owner, but it does not automatically make participation attractive for users: only 22\% of sessions would pay less under that tariff than under direct TOU charging. The three-day sensitivity sample confirmed that the cost-oriented savings are stable across multiple busy days. This suggests that smart charging programs should be evaluated jointly from the perspectives of dispatch efficiency, peak reduction, customer acceptance, operator business viability, and grid-side operating quality.
+
+Two limitations should be noted. First, the current study still uses a small multi-day sample rather than a full seasonal panel. Second, the available repository includes a representative OMIE daily price profile rather than the exact market vector for each charging day. Future work should extend the analysis to more days, test alternative retail tariffs, and combine the operational model with richer feeder-level grid constraints and explicit user compensation schemes.
+
+\bibliographystyle{ieeetr}
+\bibliography{ref.bib}
+
+\end{document}
