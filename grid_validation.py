@@ -46,7 +46,7 @@ def validate_timeseries(p_ev_series, baseload_series):
         # EV load
         pp.create_load(net, bus=bus_bt, p_mw=p_ev_series.iloc[t] / 1000)
 
-        pp.runpp(net)
+        pp.runpp(net, numba=False)
 
         trafo_loading.append(net.res_trafo.loading_percent.iloc[0])
         voltage_bt.append(net.res_bus.vm_pu.loc[bus_bt])
@@ -61,4 +61,3 @@ def plot_network():
 
     import pandapower.plotting as plot
     plot.simple_plot(net)
-
