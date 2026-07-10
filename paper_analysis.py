@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
 import numpy as np
 import pandas as pd
 import seaborn as sns
@@ -22,7 +23,7 @@ from loaders.sessions import load_sessions_from_table
 
 ROOT = Path(__file__).resolve().parent
 DATASETS_DIR = ROOT / "Datasets"
-PAPER_DIR = ROOT / "Paper Latex"
+PAPER_DIR = ROOT / "PaperLatex"
 GENERATED_DIR = PAPER_DIR / "generated"
 RESULTS_DIR = ROOT / "results" / "paper_analysis"
 
@@ -45,7 +46,7 @@ SCENARIOS = [
 ]
 
 PLOT_COLORS = {
-    "business_as_usual": "#355070",
+    "business_as_usual": "#3A86FF",
     "optimized_fixed_window": "#2a9d8f",
     "optimized_flex_30min": "#e9c46a",
     "optimized_flex_60min": "#f4a261",
@@ -71,7 +72,7 @@ class ScenarioResult:
 
 
 def setup_plot_style() -> None:
-    sns.set_theme(style="whitegrid", context="paper", font_scale=1.05)
+    sns.set_theme(style="white", context="paper", font_scale=1.05)
     plt.rcParams["figure.dpi"] = 160
     plt.rcParams["savefig.dpi"] = 240
     plt.rcParams["axes.titleweight"] = "bold"
@@ -81,7 +82,7 @@ def setup_plot_style() -> None:
     plt.rcParams["legend.facecolor"] = "white"
     plt.rcParams["legend.edgecolor"] = "#c7c7c7"
     plt.rcParams["legend.framealpha"] = 0.95
-    plt.rcParams["legend.fontsize"] = 8.5
+    plt.rcParams["legend.fontsize"] = 10.5
 
 
 def expand_hourly_to_minutes(price24: np.ndarray, T: int) -> np.ndarray:
@@ -382,40 +383,58 @@ def place_figure_legend_bottom(fig, handles, labels, ncol: int, y: float) -> Non
 
 
 def place_title_top(ax, text: str) -> None:
-    ax.text(0.5, 1.08, text, ha="center", va="bottom", transform=ax.transAxes, fontsize=10, fontweight="bold")
+    ax.text(0.5, 1.03, text, ha="center", va="bottom", transform=ax.transAxes, fontsize=13, fontweight="bold")
 
 
 def plot_vertical_profiles(price_minute: pd.Series, bau_aggregate: pd.Series, results: dict[str, ScenarioResult], out_path: Path) -> None:
     t_hours = np.arange(len(bau_aggregate)) / 60.0
-    fig, axes = plt.subplots(4, 1, figsize=(8.2, 10.2), sharex=True)
+    fig, axes = plt.subplots(4, 1, figsize=(8.2, 9.2), sharex=True)
     panels = [
-        ("(a) Business-as-usual", bau_aggregate, "business_as_usual"),
-        ("(b) Cost-opt, fixed end", results["optimized_fixed_window"].aggregate_kw, "optimized_fixed_window"),
-        ("(c) Cost-opt, +30 min", results["optimized_flex_30min"].aggregate_kw, "optimized_flex_30min"),
-        ("(d) Cost-opt, +60 min", results["optimized_flex_60min"].aggregate_kw, "optimized_flex_60min"),
+        ("(S1) Business-as-usual", bau_aggregate, "business_as_usual"),
+        ("(S2) Cost-opt, fixed end", results["optimized_fixed_window"].aggregate_kw, "optimized_fixed_window"),
+        ("(S3) Cost-opt, +30 min", results["optimized_flex_30min"].aggregate_kw, "optimized_flex_30min"),
+        ("(S4) Cost-opt, +60 min", results["optimized_flex_60min"].aggregate_kw, "optimized_flex_60min"),
     ]
     legend_handles = None
     legend_labels = None
     for ax, (title, series, key) in zip(axes, panels):
-        ax.plot(t_hours, bau_aggregate.values, linewidth=1.0, color=PLOT_COLORS["business_as_usual"], alpha=0.35, label="BAU reference")
-        ax.plot(t_hours, series.values, linewidth=1.1, color=PLOT_COLORS[key], label="Scenario")
-        ax.set_ylabel("kW")
+        ax.plot(t_hours, bau_aggregate.values, linewidth=1.6, color=PLOT_COLORS["business_as_usual"], alpha=0.95,zorder=2, label="BAU reference")
+        ax.plot(t_hours, series.values, linewidth=1.4, color=PLOT_COLORS[key], label="Scenario")
+        ax.set_ylabel("kW", fontsize=12)
+        ax.tick_params(axis="both", labelsize=11)
         ax.set_xlim(0, 24)
         ax.set_xticks(np.arange(1, 25, 1))
         ax.set_xticklabels([str(h) for h in range(1, 25)])
+        ax.tick_params(axis="both", labelsize=11) # NEW: Increase tick label size
         place_title_top(ax, title)
         twin = ax.twinx()
-        twin.step(t_hours, price_minute.values, where="post", linewidth=0.8, color="#6c757d", linestyle="--", alpha=0.9, label="TOU price")
+        twin.step(t_hours, price_minute.values, where="post", linewidth=1.3, color="#2F3E46", linestyle="--", alpha=0.8, label="TOU price")
         twin.set_yticks([])
         h1, l1 = ax.get_legend_handles_labels()
         h2, l2 = twin.get_legend_handles_labels()
         legend_handles = h1 + h2
         legend_labels = l1 + l2
-    axes[-1].set_xlabel("Hour of day")
-    fig.subplots_adjust(bottom=0.10, hspace=1.02)
+    axes[-1].set_xlabel("Hour of day", fontsize=12)
+    fig.subplots_adjust(bottom=0.16, hspace=0.6)
+    """
     if legend_handles and legend_labels:
-        place_figure_legend_bottom(fig, legend_handles, legend_labels, ncol=3, y=0.02)
+        place_figure_legend_bottom(fig, legend_handles, legend_labels, ncol=3, y=0.02)"""
+
+    legend_handles = [ Line2D([0], [0], color=PLOT_COLORS["business_as_usual"], lw=1.4, label="(S1) BAU reference"),
+                       Line2D([0], [0], color="#495057", lw=1.3, linestyle="--", label="TOU tariff"),
+                       Line2D([0], [0], color=PLOT_COLORS["optimized_fixed_window"], lw=1.6, label="(S2)"),
+                       Line2D([0], [0], color=PLOT_COLORS["optimized_flex_30min"], lw=1.6, label="(S3)"),
+                       Line2D([0], [0], color=PLOT_COLORS["optimized_flex_60min"], lw=1.6, label="(S4)"),]
+
+    # First legend row
+    fig.legend(handles=legend_handles[:2], loc="lower center", bbox_to_anchor=(0.5, 0.055), ncol=2, frameon=True,)
+    
+    # Second legend row
+    fig.legend(handles=legend_handles[2:], loc="lower center", bbox_to_anchor=(0.5, 0.01), ncol=3, frameon=True,)                   
+    
     fig.savefig(out_path, bbox_inches="tight")
+    fig.savefig(out_path.with_suffix(".png"), dpi=300, bbox_inches="tight") # NEW: Save as PNG for better compatibility
+
     plt.close(fig)
 
 
@@ -439,6 +458,7 @@ def plot_peak_comparison(day_summary: pd.DataFrame, out_path: Path) -> None:
     fig.subplots_adjust(bottom=0.48, wspace=0.20)
     place_figure_legend_bottom(fig, handles, labels, ncol=2, y=0.02)
     fig.savefig(out_path, bbox_inches="tight")
+    fig.savefig(out_path.with_suffix(".png"), dpi=300, bbox_inches="tight") # NEW: Save as PNG for better compatibility
     plt.close(fig)
 
 
@@ -482,6 +502,8 @@ def plot_tariff_sensitivity(sensitivity_df: pd.DataFrame, out_path: Path) -> Non
     fig.subplots_adjust(bottom=0.12, hspace=0.52)
     place_figure_legend_bottom(fig, handles, labels, ncol=2, y=0.47)
     fig.savefig(out_path, bbox_inches="tight")
+    fig.savefig(out_path.with_suffix(".png"), dpi=300, bbox_inches="tight")
+    fig.savefig(out_path.with_suffix(".png"), dpi=300, bbox_inches="tight") # NEW: Save as PNG for better compatibility
     plt.close(fig)
 
 
@@ -501,6 +523,7 @@ def plot_multiday_summary(multiday_df: pd.DataFrame, out_path: Path) -> None:
     place_title_top(axes[1], "(b) Multi-day peak outcome")
     plt.tight_layout()
     fig.savefig(out_path, bbox_inches="tight")
+    fig.savefig(out_path.with_suffix(".png"), dpi=300, bbox_inches="tight") # NEW: Save as PNG for better compatibility
     plt.close(fig)
 
 
