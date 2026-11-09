@@ -250,3 +250,28 @@ At a high level, the current workflow proceeds as follows:
 - If you want to understand the optimization model, read [ev_smart_charging_sessions.py](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/ev_smart_charging_sessions.py).
 - If you want to understand how sessions are cleaned and clipped to a daily horizon, read [loaders/sessions.py](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/loaders/sessions.py).
 - If you want the manuscript source, use [Paper Latex/conference_101719.tex](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/Paper%20Latex/conference_101719.tex).
+
+## Forecast-driven charging replay
+
+The LSTM notebook, saved models, and the 6 October 2025 forecast are in
+[forecasting](forecasting/README.md). The [integration notebook](integration/notebooks/01_forecast_optimization_integration.ipynb)
+analyses the forecast residual for the full test day and replays the 14:00
+decision. To run that decision from the repository root with the optimizer's
+Python environment and a configured MILP solver:
+
+```bash
+python -m integration.run_snapshot
+```
+
+Place the local source workbook at
+`forecasting/input/ev_charging_analysis_output.xlsx` or pass `--sessions`.
+Pass `--forecast` to use a fresh notebook export. The runner takes the
+`Optimized LSTM` prediction for the next quarter-hour and reserves
+`max(0, hub forecast - known reference demand)` kW for its 15 minutes.
+It subtracts this reserve from feeder headroom via the existing optimizer.
+
+The snapshot is a historical replay. It uses observed departure and
+average power to estimate remaining session energy, and uses the existing
+reference tariff and baseload profiles. It optimizes only sessions active
+at the issue time and applies no extra reserve or EV peak cap. The forecast
+covers one target interval per decision.
