@@ -295,3 +295,18 @@ The replay writes `rolling_schedule_YYYY-MM-DD.csv` and
 `rolling_decisions_YYYY-MM-DD.csv` to `results/integration/`. The schedule
 reports estimated realized load using the replay's observed arrival
 reference. The reserve is a planning constraint and is recorded separately.
+
+## Sustainability manuscript: reproduce the final figures
+
+The current manuscript and its derived data are in
+[Paper Latex/sustainability_mdpi_manuscript](Paper%20Latex/sustainability_mdpi_manuscript).
+The [final figure scripts and reproduction guide](scripts/article_figures/README.md)
+generate all nine figures referenced by the article, using only versioned data:
+
+```bash
+python -m pip install -r scripts/article_figures/requirements.txt
+python scripts/article_figures/build_figures.py
+```
+
+Outputs go to the ignored `results/article_figures/` directory. This step re-renders
+saved analysis results; it does not retrain the forecast or rerun optimization.

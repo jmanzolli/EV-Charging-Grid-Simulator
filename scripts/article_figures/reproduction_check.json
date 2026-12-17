@@ -1,0 +1,60 @@
+{
+  "verification": "Render using only versioned/staged files in an isolated directory; no forecasting/outputs or results inputs available",
+  "data_audit": {
+    "history_epochs": 40,
+    "best_epoch": 30,
+    "training_days": 954,
+    "validation_quarter_hours": 1344,
+    "test_quarter_hours": 2880,
+    "optimization_profile_strategy_days": 180,
+    "checks_passed": true
+  },
+  "figures": {
+    "cost_peak_oct06": {
+      "published_png_pixels_reproduced": true,
+      "width": 1366,
+      "height": 1780
+    },
+    "cost_peak_thirty_days": {
+      "published_png_pixels_reproduced": true,
+      "width": 1442,
+      "height": 1730
+    },
+    "daily_errors": {
+      "published_png_pixels_reproduced": true,
+      "width": 1280,
+      "height": 1136
+    },
+    "delay_sensitivity": {
+      "published_png_pixels_reproduced": true,
+      "width": 1528,
+      "height": 1235
+    },
+    "forecast_scatter": {
+      "published_png_pixels_reproduced": true,
+      "width": 1573,
+      "height": 783
+    },
+    "methodological_framework": {
+      "published_png_pixels_reproduced": true,
+      "width": 1542,
+      "height": 1869
+    },
+    "temporal_daily_energy": {
+      "published_png_pixels_reproduced": true,
+      "width": 1460,
+      "height": 1334
+    },
+    "temporal_test_power": {
+      "published_png_pixels_reproduced": true,
+      "width": 1460,
+      "height": 1641
+    },
+    "training_loss": {
+      "published_png_pixels_reproduced": true,
+      "width": 2223,
+      "height": 783
+    }
+  },
+  "matched_figures": 9
+}
