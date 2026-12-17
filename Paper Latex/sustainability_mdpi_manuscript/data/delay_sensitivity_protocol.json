@@ -1,0 +1,59 @@
+{
+  "days": [
+    "2025-09-07",
+    "2025-09-08",
+    "2025-09-09",
+    "2025-09-10",
+    "2025-09-11",
+    "2025-09-12",
+    "2025-09-13",
+    "2025-09-14",
+    "2025-09-15",
+    "2025-09-16",
+    "2025-09-17",
+    "2025-09-18",
+    "2025-09-19",
+    "2025-09-20",
+    "2025-09-21",
+    "2025-09-22",
+    "2025-09-23",
+    "2025-09-24",
+    "2025-09-25",
+    "2025-09-26",
+    "2025-09-27",
+    "2025-09-28",
+    "2025-09-29",
+    "2025-09-30",
+    "2025-10-01",
+    "2025-10-02",
+    "2025-10-03",
+    "2025-10-04",
+    "2025-10-05",
+    "2025-10-06"
+  ],
+  "delays_minutes": [
+    15,
+    30,
+    60
+  ],
+  "profiles": [
+    "BAU",
+    "Frozen daily LSTM"
+  ],
+  "tariff": "Unchanged OMIE 01/08/2021 reference vector",
+  "energy": "Conserved separately for every source block",
+  "cap": "Original peak of each profile and day, unchanged across delay cases",
+  "no_anticipation": true,
+  "no_delivery_beyond_midnight": true,
+  "retraining": false,
+  "scope": "Aggregate EV power, no base load; forecast plans not executed on real demand",
+  "audit": {
+    "optimized_cases": 360,
+    "all_cases_feasible": true,
+    "all_energy_and_caps_checked": true,
+    "all_60min_metrics_reproduce_previous_results": true,
+    "primary_objectives_monotone_with_larger_delay": true,
+    "all_peak_optima_match_independent_certificates": true
+  },
+  "source_sha256": "b34da5b357139bbe20d86ee7007944b2d32e8a1aa2f88ec9d58d822b9bf6298b"
+}

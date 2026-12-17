@@ -1,0 +1,10 @@
+{
+  "training_days": 954,
+  "validation_days": 14,
+  "test_days": 30,
+  "training_predictions": "Final frozen model, in-sample; not historical out-of-sample",
+  "retraining": false,
+  "known_validation_test_predictions_reproduced": true,
+  "quarter_hours_test": 2880,
+  "energy_calculation": "Sum of 96 power values times 0.25 hours"
+}

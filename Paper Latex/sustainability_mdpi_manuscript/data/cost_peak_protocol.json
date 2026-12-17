@@ -1,0 +1,16 @@
+{
+  "source_experiment": "forecasting/outputs/corrected_30days_profilepeaks_delay60",
+  "forecasts_retrained": false,
+  "days": 30,
+  "peak_cases": 60,
+  "peak_objective": "Minimize maximum 15-minute EV power; then minimize cost at the optimum peak",
+  "energy_conservation": "Per source block",
+  "maximum_delay_minutes": 60,
+  "no_anticipation": true,
+  "no_energy_after_midnight": true,
+  "power_ceiling": "Own original profile peak for each day",
+  "tariff": "Unchanged OMIE 2021-08-01 reference vector",
+  "scope": "Aggregated EV power, no base load",
+  "verification": "Energy per source, power, delay, primary objective certificate and cost-optimal comparison checked",
+  "source_metrics_sha256": "b34da5b357139bbe20d86ee7007944b2d32e8a1aa2f88ec9d58d822b9bf6298b"
+}

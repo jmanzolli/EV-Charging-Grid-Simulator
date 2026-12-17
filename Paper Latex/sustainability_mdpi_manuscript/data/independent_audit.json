@@ -1,0 +1,12 @@
+{
+  "days": 30,
+  "scenario_rows": 120,
+  "optimized_cases": 60,
+  "feasible_cases": 60,
+  "infeasible_cases_certified": 0,
+  "energy_by_origin_checked": true,
+  "power_limit_checked": true,
+  "no_anticipation_checked": true,
+  "maximum_delay_checked": true,
+  "cutoffs_checked": 30
+}

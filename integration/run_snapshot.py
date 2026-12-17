@@ -43,14 +43,30 @@ def load_sessions(workbook):
     return sessions.loc[valid].reset_index(drop=True)
 
 
-def known_reference_power_15min(sessions, current_time):
-    target = current_time + INTERVAL
+def known_reference_power_15min(sessions, current_time, lead=INTERVAL):
+    target = current_time + lead
     known = sessions.loc[
         (sessions["start"] <= current_time) & (sessions["end"] > target)
     ]
     overlap = known["end"].clip(upper=target + INTERVAL) - target
     fraction = overlap / (known["end"] - known["start"])
     return float((known["energy_kWh"] * fraction).sum() / 0.25)
+
+
+def load_profiles():
+    prices = load_omie_price24_xls(str(ROOT / OMIE_XLS_PATH)).to_numpy() / 1000
+    base = pd.read_excel(ROOT / BASELOAD_XLS_PATH, sheet_name=BASELOAD_SHEET)
+    return expand_hourly_to_T(prices, 1440), expand_hourly_to_T(base[BASELOAD_COL].to_numpy(), 1440)
+
+
+def optimize(model_sessions, price, effective_load, feeder_limit_kw=FEEDER_LIMIT_KW):
+    if (effective_load > feeder_limit_kw).any():
+        raise ValueError("Base load and forecast alone exceed the feeder limit.")
+    model = build_model_from_sessions(model_sessions, price, effective_load, feeder_limit_kw)
+    result = solve_model(model, tee=False)
+    assert_optimal_termination(result)
+    power, _, summary = extract_solution_sessions(model)
+    return power, summary
 
 
 def run_snapshot(current_time, forecast_csv, workbook):
@@ -93,20 +109,12 @@ def run_snapshot(current_time, forecast_csv, workbook):
     horizon = max(30, model_sessions["t_end"].max())
     times = pd.date_range(current_time, periods=horizon, freq="min")
     minute_of_day = times.hour * 60 + times.minute
-    prices = load_omie_price24_xls(str(ROOT / OMIE_XLS_PATH)).to_numpy() / 1000
-    base = pd.read_excel(ROOT / BASELOAD_XLS_PATH, sheet_name=BASELOAD_SHEET)
-    price = pd.Series(expand_hourly_to_T(prices, 1440)[minute_of_day])
-    baseload = pd.Series(expand_hourly_to_T(base[BASELOAD_COL].to_numpy(), 1440)[minute_of_day])
+    prices, base = load_profiles()
+    price = pd.Series(prices[minute_of_day])
+    baseload = pd.Series(base[minute_of_day])
     reserve = pd.Series(np.where((times >= target) & (times < target + INTERVAL), reserve_kw, 0.0))
     effective_load = baseload + reserve
-    if (effective_load > FEEDER_LIMIT_KW).any():
-        raise ValueError("Base load and forecast alone exceed the feeder limit.")
-
-    # Reserve power through the existing feeder constraint.
-    model = build_model_from_sessions(model_sessions, price, effective_load, FEEDER_LIMIT_KW)
-    result = solve_model(model, tee=False)
-    assert_optimal_termination(result)
-    power, _, summary = extract_solution_sessions(model)
+    power, summary = optimize(model_sessions, price, effective_load)
     expected_energy = model_sessions.set_index("session_id")["E_kWh"]
     np.testing.assert_allclose(power.sum() / 60, expected_energy, atol=1e-6)
     feeder_kw = power.sum(axis=1) + effective_load
@@ -117,6 +125,20 @@ def run_snapshot(current_time, forecast_csv, workbook):
     print(f"Reserve: {reserve_kw:.2f} kW | Target headroom: {(FEEDER_LIMIT_KW - effective_load.iloc[15:30]).min():.2f} kW")
     print(f"Optimal: {len(active)} sessions | {expected_energy.sum():.2f} kWh | €{summary['total_cost_eur']:.2f}")
     print(f"Peak feeder load including reserve: {feeder_kw.max():.2f} kW")
+
+    schedule = power.rename(columns=lambda session: f"session_{session}_kw")
+    schedule["optimized_ev_kw"] = power.sum(axis=1)
+    schedule["baseload_kw"] = baseload
+    schedule["reserve_kw"] = reserve
+    schedule["feeder_kw"] = feeder_kw
+    schedule.index = times.rename("timestamp")
+
+    output_dir = ROOT / "results" / "integration"
+    output_dir.mkdir(parents=True, exist_ok=True)
+    output_csv = output_dir / f"schedule_{current_time:%Y-%m-%d_%H%M}.csv"
+    schedule.to_csv(output_csv)
+    print(f"Schedule saved to: {output_csv}")
+    return schedule
 
 
 if __name__ == "__main__":

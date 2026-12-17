@@ -1,0 +1,309 @@
+{
+  "experiment": "30-day corrected aggregate, max delay 60 minutes",
+  "notebook": "notebooks/comparacao_agregada_30_dias_picos_proprios.ipynb",
+  "source_files": {
+    "all_scenarios.csv": "b34da5b357139bbe20d86ee7007944b2d32e8a1aa2f88ec9d58d822b9bf6298b",
+    "metrics_by_split_model.csv": "7ad0c59e72f21685fdd0880367530ac60af937bd55025959cbfaf5bc61ffa251",
+    "summary_statistics.csv": "3656ecd827095bd74bb6350992dcd6bf7cf134010f890559557e0a3b8cd32d7d"
+  },
+  "train_days": 954,
+  "training_protocol": {
+    "training_start": "2023-01-13 00:00:00",
+    "training_end": "2025-08-23 00:00:00",
+    "validation_start": "2025-08-24 00:00:00",
+    "validation_end": "2025-09-06 00:00:00",
+    "test_days": [
+      "2025-09-07",
+      "2025-09-08",
+      "2025-09-09",
+      "2025-09-10",
+      "2025-09-11",
+      "2025-09-12",
+      "2025-09-13",
+      "2025-09-14",
+      "2025-09-15",
+      "2025-09-16",
+      "2025-09-17",
+      "2025-09-18",
+      "2025-09-19",
+      "2025-09-20",
+      "2025-09-21",
+      "2025-09-22",
+      "2025-09-23",
+      "2025-09-24",
+      "2025-09-25",
+      "2025-09-26",
+      "2025-09-27",
+      "2025-09-28",
+      "2025-09-29",
+      "2025-09-30",
+      "2025-10-01",
+      "2025-10-02",
+      "2025-10-03",
+      "2025-10-04",
+      "2025-10-05",
+      "2025-10-06"
+    ],
+    "first_issue": "2025-09-07 00:00:00",
+    "best_epoch": 30,
+    "training_epochs": 40,
+    "frozen_model": true,
+    "input_policy": "Completed sessions only as of each issue; no final energy of ongoing sessions",
+    "label_policy": "Sessions completed by first issue only",
+    "dedup_key": [
+      "start_dt",
+      "end_dt",
+      "Energia (Kwh)"
+    ],
+    "known_unique_at_first_issue": 39647,
+    "duplicates_removed_before_first_issue": 1458,
+    "cutoff_checks": [
+      {
+        "day": "2025-09-07",
+        "issue_time": "2025-09-07 00:00:00",
+        "last_completed_session_end": "2025-09-06 23:46:14",
+        "known_unique_sessions": 39647,
+        "duplicates_removed": 1458,
+        "cutoff_records_test_passed": true
+      },
+      {
+        "day": "2025-09-08",
+        "issue_time": "2025-09-08 00:00:00",
+        "last_completed_session_end": "2025-09-07 21:27:54",
+        "known_unique_sessions": 39688,
+        "duplicates_removed": 1461,
+        "cutoff_records_test_passed": true
+      },
+      {
+        "day": "2025-09-09",
+        "issue_time": "2025-09-09 00:00:00",
+        "last_completed_session_end": "2025-09-08 23:27:00",
+        "known_unique_sessions": 39723,
+        "duplicates_removed": 1463,
+        "cutoff_records_test_passed": true
+      },
+      {
+        "day": "2025-09-10",
+        "issue_time": "2025-09-10 00:00:00",
+        "last_completed_session_end": "2025-09-09 23:16:51",
+        "known_unique_sessions": 39758,
+        "duplicates_removed": 1471,
+        "cutoff_records_test_passed": true
+      },
+      {
+        "day": "2025-09-11",
+        "issue_time": "2025-09-11 00:00:00",
+        "last_completed_session_end": "2025-09-10 23:39:10",
+        "known_unique_sessions": 39797,
+        "duplicates_removed": 1473,
+        "cutoff_records_test_passed": true
+      },
+      {
+        "day": "2025-09-12",
+        "issue_time": "2025-09-12 00:00:00",
+        "last_completed_session_end": "2025-09-11 23:05:24",
+        "known_unique_sessions": 39833,
+        "duplicates_removed": 1478,
+        "cutoff_records_test_passed": true
+      },
+      {
+        "day": "2025-09-13",
+        "issue_time": "2025-09-13 00:00:00",
+        "last_completed_session_end": "2025-09-12 23:38:37",
+        "known_unique_sessions": 39874,
+        "duplicates_removed": 1480,
+        "cutoff_records_test_passed": true
+      },
+      {
+        "day": "2025-09-14",
+        "issue_time": "2025-09-14 00:00:00",
+        "last_completed_session_end": "2025-09-13 20:08:39",
+        "known_unique_sessions": 39905,
+        "duplicates_removed": 1485,
+        "cutoff_records_test_passed": true
+      },
+      {
+        "day": "2025-09-15",
+        "issue_time": "2025-09-15 00:00:00",
+        "last_completed_session_end": "2025-09-14 23:58:03",
+        "known_unique_sessions": 39935,
+        "duplicates_removed": 1492,
+        "cutoff_records_test_passed": true
+      },
+      {
+        "day": "2025-09-16",
+        "issue_time": "2025-09-16 00:00:00",
+        "last_completed_session_end": "2025-09-15 23:49:03",
+        "known_unique_sessions": 39966,
+        "duplicates_removed": 1494,
+        "cutoff_records_test_passed": true
+      },
+      {
+        "day": "2025-09-17",
+        "issue_time": "2025-09-17 00:00:00",
+        "last_completed_session_end": "2025-09-16 22:50:14",
+        "known_unique_sessions": 40000,
+        "duplicates_removed": 1494,
+        "cutoff_records_test_passed": true
+      },
+      {
+        "day": "2025-09-18",
+        "issue_time": "2025-09-18 00:00:00",
+        "last_completed_session_end": "2025-09-17 23:52:49",
+        "known_unique_sessions": 40039,
+        "duplicates_removed": 1495,
+        "cutoff_records_test_passed": true
+      },
+      {
+        "day": "2025-09-19",
+        "issue_time": "2025-09-19 00:00:00",
+        "last_completed_session_end": "2025-09-18 23:54:39",
+        "known_unique_sessions": 40068,
+        "duplicates_removed": 1495,
+        "cutoff_records_test_passed": true
+      },
+      {
+        "day": "2025-09-20",
+        "issue_time": "2025-09-20 00:00:00",
+        "last_completed_session_end": "2025-09-19 23:53:03",
+        "known_unique_sessions": 40106,
+        "duplicates_removed": 1496,
+        "cutoff_records_test_passed": true
+      },
+      {
+        "day": "2025-09-21",
+        "issue_time": "2025-09-21 00:00:00",
+        "last_completed_session_end": "2025-09-20 21:25:21",
+        "known_unique_sessions": 40130,
+        "duplicates_removed": 1499,
+        "cutoff_records_test_passed": true
+      },
+      {
+        "day": "2025-09-22",
+        "issue_time": "2025-09-22 00:00:00",
+        "last_completed_session_end": "2025-09-21 22:41:46",
+        "known_unique_sessions": 40165,
+        "duplicates_removed": 1502,
+        "cutoff_records_test_passed": true
+      },
+      {
+        "day": "2025-09-23",
+        "issue_time": "2025-09-23 00:00:00",
+        "last_completed_session_end": "2025-09-22 22:17:28",
+        "known_unique_sessions": 40197,
+        "duplicates_removed": 1508,
+        "cutoff_records_test_passed": true
+      },
+      {
+        "day": "2025-09-24",
+        "issue_time": "2025-09-24 00:00:00",
+        "last_completed_session_end": "2025-09-23 23:05:05",
+        "known_unique_sessions": 40223,
+        "duplicates_removed": 1513,
+        "cutoff_records_test_passed": true
+      },
+      {
+        "day": "2025-09-25",
+        "issue_time": "2025-09-25 00:00:00",
+        "last_completed_session_end": "2025-09-24 23:46:16",
+        "known_unique_sessions": 40261,
+        "duplicates_removed": 1514,
+        "cutoff_records_test_passed": true
+      },
+      {
+        "day": "2025-09-26",
+        "issue_time": "2025-09-26 00:00:00",
+        "last_completed_session_end": "2025-09-25 22:52:17",
+        "known_unique_sessions": 40289,
+        "duplicates_removed": 1515,
+        "cutoff_records_test_passed": true
+      },
+      {
+        "day": "2025-09-27",
+        "issue_time": "2025-09-27 00:00:00",
+        "last_completed_session_end": "2025-09-26 23:20:39",
+        "known_unique_sessions": 40333,
+        "duplicates_removed": 1519,
+        "cutoff_records_test_passed": true
+      },
+      {
+        "day": "2025-09-28",
+        "issue_time": "2025-09-28 00:00:00",
+        "last_completed_session_end": "2025-09-27 21:38:59",
+        "known_unique_sessions": 40361,
+        "duplicates_removed": 1520,
+        "cutoff_records_test_passed": true
+      },
+      {
+        "day": "2025-09-29",
+        "issue_time": "2025-09-29 00:00:00",
+        "last_completed_session_end": "2025-09-28 23:37:49",
+        "known_unique_sessions": 40393,
+        "duplicates_removed": 1521,
+        "cutoff_records_test_passed": true
+      },
+      {
+        "day": "2025-09-30",
+        "issue_time": "2025-09-30 00:00:00",
+        "last_completed_session_end": "2025-09-29 23:01:08",
+        "known_unique_sessions": 40424,
+        "duplicates_removed": 1522,
+        "cutoff_records_test_passed": true
+      },
+      {
+        "day": "2025-10-01",
+        "issue_time": "2025-10-01 00:00:00",
+        "last_completed_session_end": "2025-09-30 22:00:17",
+        "known_unique_sessions": 40456,
+        "duplicates_removed": 1524,
+        "cutoff_records_test_passed": true
+      },
+      {
+        "day": "2025-10-02",
+        "issue_time": "2025-10-02 00:00:00",
+        "last_completed_session_end": "2025-10-01 21:59:09",
+        "known_unique_sessions": 40494,
+        "duplicates_removed": 1525,
+        "cutoff_records_test_passed": true
+      },
+      {
+        "day": "2025-10-03",
+        "issue_time": "2025-10-03 00:00:00",
+        "last_completed_session_end": "2025-10-02 23:37:00",
+        "known_unique_sessions": 40521,
+        "duplicates_removed": 1526,
+        "cutoff_records_test_passed": true
+      },
+      {
+        "day": "2025-10-04",
+        "issue_time": "2025-10-04 00:00:00",
+        "last_completed_session_end": "2025-10-03 23:00:00",
+        "known_unique_sessions": 40558,
+        "duplicates_removed": 1526,
+        "cutoff_records_test_passed": true
+      },
+      {
+        "day": "2025-10-05",
+        "issue_time": "2025-10-05 00:00:00",
+        "last_completed_session_end": "2025-10-04 22:21:50",
+        "known_unique_sessions": 40594,
+        "duplicates_removed": 1527,
+        "cutoff_records_test_passed": true
+      },
+      {
+        "day": "2025-10-06",
+        "issue_time": "2025-10-06 00:00:00",
+        "last_completed_session_end": "2025-10-05 23:42:11",
+        "known_unique_sessions": 40634,
+        "duplicates_removed": 1530,
+        "cutoff_records_test_passed": true
+      }
+    ]
+  },
+  "cost_peak_source_files": {
+    "all_scenarios.csv": "9bebf0fb003a5b5a297ef196f0f222246350bbc24caad802340d90f709b0bc91",
+    "summary.csv": "1d47032157c651a72019888989483472a0264a069c252aba4f8f42b68ab666b1",
+    "protocol.json": "69eb8197cb01450c16beaec9d3addb2487243047e6a4660b20319ba8a36bd465"
+  },
+  "cost_peak_notebook": "notebooks/comparacao_custo_pico_30_dias.ipynb"
+}

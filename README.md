@@ -275,3 +275,23 @@ average power to estimate remaining session energy, and uses the existing
 reference tariff and baseload profiles. It optimizes only sessions active
 at the issue time and applies no extra reserve or EV peak cap. The forecast
 covers one target interval per decision.
+
+### Full-day rolling replay
+
+Run the final cell in the integration notebook, or run
+`python -m integration.run_day` from the repository root. The replay commits
+only the first 15 minutes of each plan and carries the remaining energy
+into the next decision. Between decisions, new arrivals charge at the
+observed average rate and become controllable at the next decision. The
+replay assumes observed departures and energy requirements are known.
+
+The next interval's reserve is the forecast residual with zero additional
+margin. At the next decision it is reduced by the reference demand of
+sessions that have since become known. Where the input ends at 23:45, no
+forecast-based reserve is planned for the following midnight. The day's
+first interval starts with zero carried reserve.
+
+The replay writes `rolling_schedule_YYYY-MM-DD.csv` and
+`rolling_decisions_YYYY-MM-DD.csv` to `results/integration/`. The schedule
+reports estimated realized load using the replay's observed arrival
+reference. The reserve is a planning constraint and is recorded separately.

@@ -1,0 +1,13 @@
+{
+  "pages": 17,
+  "figures_used": 6,
+  "tables_used": 7,
+  "forecast_model_retrained": false,
+  "original_profiles": 60,
+  "cost_optimized_cases": 60,
+  "peak_optimized_cases": 60,
+  "all_peak_cases_independently_certified": true,
+  "checks": "Numeric values, source hash, references, peak/cost ordering and PDF layout reviewed",
+  "methodology_figure_page": 3,
+  "framework_svg_sha256": "ce14ec8025bdcb74a9667c67c1c0afd7e5ecb8a4b0952c3005da35839777b609"
+}

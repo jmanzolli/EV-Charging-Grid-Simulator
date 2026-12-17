@@ -1,0 +1,465 @@
+\documentclass[sustainability,article,submit,moreauthors]{Definitions/mdpi}
+\firstpage{1}
+\makeatletter\setcounter{page}{\@firstpage}\makeatother
+\pubvolume{1}\issuenum{1}\articlenumber{0}
+\pubyear{2026}\copyrightyear{2026}
+\datereceived{ }\daterevised{ }\dateaccepted{ }\datepublished{ }
+\usepackage[english]{babel}
+\usepackage{url}
+\setlength{\emergencystretch}{2em}
+\Title{Day-Ahead EV Charging Demand Forecasting and Aggregate Optimization: Cost and Peak-Demand Trade-Offs}
+% Authors' ORCID identifiers
+\newcommand{\orcidauthorA}{0000-0002-6138-8593}
+\newcommand{\orcidauthorB}{0000-0001-5373-2975}
+\newcommand{\orcidauthorC}{0000-0003-1043-6417}
+\newcommand{\orcidauthorD}{0000-0001-5906-4744}
+\newcommand{\orcidauthorE}{0000-0002-3514-4544}
+\newcommand{\orcidauthorF}{0000-0003-1229-6243}
+
+% Authors
+\Author{
+Lucélio Manuel da Costa $^{1,5,*}$\orcidA{},
+Valdemar Abril Armindo $^{2}$\orcidB{},
+Jônatas Augusto Manzolli $^{3}$\orcidC{},
+Hugo Gabriel Valente Morais $^{2}$\orcidD{},
+Paulo José Gameiro Pereirinha $^{4,5}$\orcidE{}
+and Álvaro Gomes $^{1,5}$\orcidF{}
+}
+
+% Authors for PDF metadata
+\AuthorNames{
+Lucélio Manuel da Costa,
+Valdemar Abril Armindo,
+Jônatas Augusto Manzolli,
+Hugo Gabriel Valente Morais,
+Paulo José Gameiro Pereirinha
+and Álvaro Gomes
+}
+
+% Affiliations
+\address{%
+$^{1}$ \quad Department of Electrical and Computer Engineering,
+University of Coimbra, Coimbra, Portugal;
+lucelio.costa@inescc.pt;
+agomes@deec.uc.pt\\
+$^{2}$ \quad Department of Electrical and Computer Engineering,
+University of Lisbon, Lisbon, Portugal;
+valdemar.armindo@tecnico.ulisboa.pt;
+hugo.morais@tecnico.ulisboa.pt\\
+$^{3}$ \quad Department of Civil Engineering,
+McGill University, Montreal, QC, Canada;
+jonatas.manzolli@mcgill.ca\\
+$^{4}$ \quad Department of Electrical Engineering,
+Polytechnic University of Coimbra (ISEC--IPC),
+Coimbra, Portugal;
+ppereiri@isec.pt\\
+$^{5}$ \quad INESC Coimbra, Coimbra, Portugal
+}
+
+% Corresponding author
+\corres{Correspondence: lucelio.costa@inescc.pt}
+
+
+\abstract{Day-ahead electric vehicle charging forecasts support planning, but prediction errors and assumed postponement affect the resulting schedules. This study evaluates aggregate business-as-usual (BAU) and forecast profiles from a charging hub in Coimbra, Portugal, over 30 days excluded from model fitting and validation. A long short-term memory model predicts 96 quarter-hour values using only information available at midnight. Cost- and peak-minimizing schedules conserve source-block energy and cannot exceed each input's original peak. Sensitivity tests compare maximum postponements of 15, 30 and 60 min. Forecast MAE and RMSE are 18.76 and 24.68 kW, but daily peak error exceeds that of simple historical references. Increasing postponement raises mean cost savings from EUR~0.24 to 0.49 and 0.91/day for BAU, and from EUR~0.21 to 0.42 and 0.75/day for forecasts. Under peak minimization, mean daily peaks decrease from 67.49 to 53.65 kW for BAU and from 43.40 to 39.59 kW for forecasts between 15 and 60 min. All 360 optimized cases preserve energy and respect their power ceilings. Thus, longer postponement produces modest cost savings and progressively lower attainable peaks, depending on the objective. Results describe aggregate planning under a fixed reference-price vector; they do not establish realized savings from executing forecast-based schedules.}
+\keyword{electric vehicle charging; day-ahead forecasting; aggregate optimization; LSTM; bounded load postponement; forecast evaluation}
+% PDF versions of the supplied EPS logos support compilation without shell conversion.
+\let\mdpiOriginalIncludegraphics\includegraphics
+\RenewDocumentCommand{\includegraphics}{O{} m}{\IfFileExists{#2.pdf}{\mdpiOriginalIncludegraphics[#1]{#2.pdf}}{\mdpiOriginalIncludegraphics[#1]{#2}}}
+\begin{document}
+\section{Introduction}
+Public electric vehicle (EV) charging demand varies with arrival times, connection durations and requested energy. A day-ahead forecast can inform charging schedules before that demand is observed. However, the quality of the resulting plan depends on more than average forecasting error: the timing of demand, its daily energy and its peak magnitude also matter. Charging-site forecasting studies therefore motivate an explicit distinction between temporal resolution and prediction horizon \cite{unterluggauer2021}. Here, a 15-minute resolution means 96 forecast values issued together for the following daily horizon, rather than a forecast updated every 15 minutes.
+
+Forecast assessment and charging optimization address related but distinct questions. Error metrics quantify differences between predicted and reference demand, and complementary measures are needed to describe different aspects of accuracy \cite{hyndman2006}. Optimization determines the best schedule allowed by the assumed constraints. A low-cost forecast-based plan may simply request less energy than the BAU profile, while a feasible plan may follow from the mathematical formulation rather than accurate prediction. Similarly, a reduction in mean daily peaks need not imply an equally large reduction in the maximum peak across the full period. These distinctions are essential when interpreting estimated scheduling benefits.
+
+The amount of permitted postponement is another central planning assumption. A longer delivery window expands the set of possible schedules, allowing energy to move toward cheaper intervals or to be spread across more intervals. Cost and peak objectives can nevertheless produce different outcomes: minimizing cost does not necessarily reduce the peak, and achieving the lowest possible peak may increase cost. This study examines those relationships through controlled changes in the maximum postponement, using identical demand inputs, prices and power-ceiling rules across the sensitivity cases. The aggregate postponement represents an assumed scheduling opportunity; it does not establish how long individual vehicles remain connected.
+
+The research question is: \emph{How do day-ahead forecasting errors, the scheduling objective and maximum postponement of 15, 30 or 60 minutes affect estimated charging cost and daily peak power?} Session records from Coimbra are consolidated to remove duplicate event keys and converted into quarter-hour BAU profiles. A direct 96-output LSTM supplies the forecast profiles. Both inputs are optimized separately over the same 30 days, preserving the energy of every source block, prohibiting anticipation and delivery beyond midnight, and limiting power to the original peak of the respective input. The LSTM is retained as a forecasting case study; the supplementary model comparison is not used to claim its superiority over all alternatives.
+
+The study makes three contributions. First, it documents the construction of BAU profiles and the information available at each forecast issue, including sessions crossing midnight. Second, it evaluates prediction errors at quarter-hour, daily-energy and daily-peak levels, with causal historical references. Third, it quantifies cost--peak trade-offs and their sensitivity to 15-, 30- and 60-minute postponement under otherwise unchanged assumptions. The results show modest cost savings that increase with postponement, alongside progressively lower minimum daily peaks. They also show that improvements in average power prediction do not guarantee accurate peak estimates.
+
+The scope is retrospective daily aggregate planning. Costs use the same historical reference-price vector for all test days, and BAU and forecast profiles retain their different energy totals. Cross-input cost differences are therefore not interpreted as realized forecast value. Executing forecast schedules against actual demand, corrective intraday operation and distribution-grid impacts require separate experiments and are outside the present analysis.
+
+\section{Related Work}
+LSTM networks were introduced to address long-term dependencies in sequence learning \cite{hochreiter1997}. Their use for charging demand must specify both temporal resolution and forecast horizon: a sequence of quarter-hour estimates updated during a day is different from a single forecast covering the following 24 hours. Unterluggauer et al. study multivariate multi-step LSTM prediction at charging sites using 15-minute aggregate loads and different forecast horizons \cite{unterluggauer2021}. This motivates stating the issue time and the complete output horizon explicitly, rather than describing a model only as a ``15-minute forecast.''
+
+Charging datasets also support analyses of behavior and scheduling. ACN-Data provides session-level records and demonstrates applications involving user behavior and charging-related optimization \cite{lee2019}. Such records contain information about completed events. This study distinguishes their use in retrospective demand reconstruction from their availability at a forecast issue time. It does not assume that a completed session's total energy was already known while charging was in progress.
+
+Forecast assessment requires complementary error measures. The limitations of commonly used accuracy measures, particularly percentage-based measures, have been examined by Hyndman and Koehler \cite{hyndman2006}. Here, absolute and squared errors are accompanied by signed bias, energy and peak errors. Previous-day and previous-week references establish whether the LSTM improves on simple use of available history.
+
+The present work combines these elements in an exploratory comparison of forecasts and aggregate scheduling outcomes. It does not propose a new recurrent architecture or claim a validated field controller. Its focus is the distinction between predicting demand, estimating optimized outcomes, and establishing feasibility under explicitly stated aggregate assumptions.
+
+\section{Methodological Framework and Forecasting}
+Figure~\ref{fig:framework} summarizes the workflow. Session records are cleaned and reconstructed at quarter-hour resolution, with chronological separation between fitting, model selection and the 30-day test. The BAU branch is an ex-post reference; the forecast branch uses the frozen daily LSTM and only information available at each issue. Original profiles are retained for forecast assessment and for comparison with the two optimized versions. No forecast profile is converted into vehicle sessions, and no real-time correction is included.
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.98\linewidth,height=0.91\textheight,keepaspectratio]{figures/methodological_framework.pdf}
+\caption{Methodological framework of the study. S1 and S3 are the original BAU and forecast profiles; S2/S4 minimize cost and S5/S6 minimize peak with cost tie-breaking. The same 30-day forecasts feed both objectives. Forecast accuracy is assessed only between the original profiles, while scheduling outcomes are compared within each demand input. The reference-price vector is the historical OMIE scenario described in the methods. Test targets do not update weights or scalers.}
+\label{fig:framework}
+\end{figure}
+
+
+\subsection{Source records and duplicate consolidation}
+The source is the \textnormal{raw\_clean} sheet of a charging-analysis workbook for Coimbra. It contains session start and end timestamps and total delivered energy. Records extend from January 2023 to 7 October 2025; the last day is incomplete and is excluded from testing. The evaluation uses 30 consecutive days ending on 6 October.
+
+Rows with missing or invalid timestamps, non-positive duration, or missing or negative energy are removed. Repeated events are consolidated using the key consisting of start timestamp, end timestamp and total energy. Full-row duplicate removal is insufficient because repeated records of a midnight-crossing session can differ in recording date or partial-duration fields. Before the first test issue, 1,458 redundant records are removed, leaving 39,647 distinct completed-event keys available at that issue.
+
+The workbook lacks persistent session and connector identifiers. The consolidation key is therefore an explicit preprocessing rule, not proof that genuinely different vehicles could never share the same fields. The original workbook is retained and duplicate records are exported for audit. This limitation should be resolved against the primary source before final publication.
+
+\subsection{Construction of the BAU aggregate profile}
+For session $s$, with start $a_s$, end $b_s$ and total energy $E_s$, a constant session power $E_s/(b_s-a_s)$ is assumed, using consistent hourly units. For quarter-hour interval $I_t$, the assigned energy is
+\begin{equation}
+ E_{s,t}=E_s\frac{|[a_s,b_s)\cap I_t|}{b_s-a_s},\qquad
+ P_t=\frac{\sum_s E_{s,t}}{\Delta},\quad \Delta=0.25\ \mathrm{h}.
+\end{equation}
+Overlap is calculated using the original timestamp precision. A session crossing midnight contributes only its proportional energy to each daily horizon. The resulting profile is the business-as-usual (BAU) reference. It is calculated from recorded sessions using constant average session power and exact interval overlap, rather than measured as an instantaneous power trace.
+
+On 6 October, 27 overlapping rows reduce to 25 event keys. Their energy within the day is 471.216 kWh. The maximum mean power is 60.836 kW at 15-minute resolution and 64.150 kW at one-minute resolution. These values must not be interchanged when reporting peaks.
+
+\subsection{Information available at issue time}
+A forecast is issued at 00:00 for the 96 intervals of the day then beginning. No measurements from those target intervals enter the forecast. At each historical or test issue time, input reconstruction uses only sessions whose end timestamp is no later than that issue. Sessions still active are excluded because their final energy is not available in the source at that time.
+
+Consequently, the inputs describe completed-session information, not a complete live aggregate-meter signal. In particular, excluding ongoing sessions can remove real load from the latest historical bins. This conservative policy avoids using their future final energy, but is a material limitation of the available data. The issue at midnight also differs from a plan required earlier in the previous afternoon; the latter would require an earlier information cutoff and a separate evaluation.
+
+\subsection{Chronological split and feature construction}
+Table~\ref{tab:split} gives the split for this copy of the model. Weights and normalization parameters are frozen throughout the test period. Sessions completed on earlier test days may enter later issue-time inputs, but they do not update the model. Parts of this calendar period were inspected in earlier exploratory experiments; the test is excluded from fitting this model, but is not claimed to be a never-explored confirmatory dataset.
+\begin{table}[htbp]
+\centering
+\caption{Chronological separation in the 30-day experiment.}
+\label{tab:split}
+\begin{tabular}{lll}\toprule
+Partition & Target days & Role\\\midrule
+Training & 13 Jan 2023--23 Aug 2025 & Fit weights and scalers\\
+Validation & 24 Aug--6 Sep 2025 & Select stopping epoch\\
+Test & 7 Sep--6 Oct 2025 & Evaluate frozen model\\\bottomrule
+\end{tabular}
+\end{table}
+
+Each input consists of 24 feature vectors, covering the last six hours in 15-minute intervals. There are 19 features: reconstructed power; lags of 1, 2, 4, 12, 96, 192 and 672 bins; means and standard deviations over the preceding 4, 12 and 96 bins; sine and cosine encodings of time of day and day of week; and a weekend indicator. Rolling statistics use earlier bins. An eight-day context is reconstructed to calculate the longer lags, while only the last 24 feature vectors enter the network.
+
+Training and validation targets are reconstructed from records completed by the first test issue. Sessions still active at that issue are omitted from those targets, including their earlier contributions. Test targets are reconstructed ex post for evaluation only. Thus validation targets near the boundary and fully reconstructed test targets have a small policy difference that should be eliminated when meter data become available. Input availability is checked independently by comparing reconstructions before and after removing records unknown at each issue.
+
+\subsection{Architecture, training and reference forecasts}
+The daily model is an adaptation with a 64-unit LSTM, dropout of 0.1, a 64-unit dense layer with rectified linear activation, and a linear layer with 96 outputs. It is not the unchanged original single-output intraday notebook. Inputs are standardized per feature using training statistics; each target coordinate is standardized using training targets only. Predictions are transformed back to kW and clipped at zero.
+
+Training uses Adam, Huber loss on standardized targets, batches of 32 and chronological batches without shuffling. The maximum is 100 epochs, with seed 42 and early stopping after ten epochs without validation improvement. The selected weights are from epoch 30; training stopped after epoch 40. Only one initialization is evaluated. Supplementary model comparisons and their distinct evaluation protocols are documented in Appendix~\ref{app:models}; LSTM was among the models with the strongest results in the exploratory comparison without clustering and is retained for the main scheduling analysis. Figure~\ref{fig:loss} shows the recorded losses.
+
+Two reference forecasts copy the time-of-day profile of the previous day or previous week. Their histories are reconstructed with the same completed-session information available at the current issue. They therefore do not assume retrospectively complete knowledge of sessions still active at that issue.
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth]{figures/training_loss.pdf}
+\caption{Training and validation Huber losses on standardized targets, shown on the same vertical scale. The retained model uses the weights from epoch 30. Loss values are not power errors in kW.}
+\label{fig:loss}
+\end{figure}
+
+\section{Aggregate Optimization and Experimental Design}
+\subsection{Notation and permitted charging intervals}
+The notation follows the conference formulation: charging power is denoted by $p$, required energy by $E$, energy price by $c_t$, interval duration by $\Delta t$, and the peak variable by $z$. The conference model uses a session index $s\in\mathcal S$ and power $p_{s,t}$. Here, $i\in\mathcal I$ denotes a source quarter-hour demand block, not a vehicle session, and $p_{i,t}$ is the power assigned to that block at delivery interval $t\in\mathcal T$. This is an aggregate adaptation of the notation, not the same session-based feasible set.
+
+Let $\mathcal I=\mathcal T=\{1,\ldots,96\}$ and $\Delta t=0.25$ h. For each original aggregate profile $q_i$, the required energy is $E_i=q_i\Delta t$. Let $H\in\{15,30,60\}$ be the maximum postponement in minutes; $H=60$ is the reference case. The permitted destinations and availability indicator are
+\begin{equation}
+\mathcal T_i(H)=\{i,\ldots,\min(i+H/15,96)\},\qquad
+A_{i,t}=\begin{cases}1,&t\in\mathcal T_i(H),\\0,&t\notin\mathcal T_i(H).\end{cases}
+\end{equation}
+For a fixed $H$, we write $\mathcal T_i$ for $\mathcal T_i(H)$. Thus $A_{i,t}$ plays a role analogous to session availability in the conference article, but describes permitted postponement of an aggregate source block. Energy cannot be anticipated or delivered more than $H$ minutes later, nor carried beyond midnight. No vehicle sessions are synthesized from the forecast.
+
+For demand input $q$ on day $d$, define the aggregate power ceiling as
+\begin{equation}
+ P^{\max}_{d,q}=\max_{i\in\mathcal I}q_{d,i}.
+\end{equation}
+The input profile is either BAU or forecast demand. Each optimization uses its own original peak. This ceiling is a scenario constraint, not an installation rating or feeder limit.
+
+\subsection{Cost-minimization model}
+For a fixed day and input profile, the cost objective is
+\begin{equation}
+\min_p\quad C=\sum_{t\in\mathcal T}c_t\Delta t\sum_{i\in\mathcal I}p_{i,t}.
+\label{eq:cost}
+\end{equation}
+The constraints are
+\begin{align}
+&\sum_{t\in\mathcal T}p_{i,t}\Delta t=E_i &&\forall i\in\mathcal I,\label{eq:energy}\\
+&P_t=\sum_{i\in\mathcal I}p_{i,t}\leq P^{\max}_{d,q} &&\forall t\in\mathcal T,\label{eq:cap}\\
+&0\leq p_{i,t}\leq P^{\max}_{d,q}A_{i,t} &&\forall i\in\mathcal I,\ t\in\mathcal T.\label{eq:nonnegative}
+\end{align}
+The individual upper bound in~\eqref{eq:nonnegative} is redundant when $A_{i,t}=1$, because non-negativity and the aggregate ceiling already imply it; when $A_{i,t}=0$, it enforces zero allocation. It is not a vehicle-specific charging limit. Unlike the conference model, this aggregate formulation has no session utilization variable, minimum charging fraction, start-time condition or feeder base-load constraint.
+
+These equations conserve the energy of every source block. The exported energy flows use $p_{i,t}\Delta t$, making this power-based notation exactly equivalent to the implemented energy-transfer linear program. Setting $p_{i,i}=q_i$ and other allocations to zero reproduces the original profile and proves feasibility. The minimum cost therefore cannot exceed the cost of the corresponding original input. This is a formulation property, not evidence of delivery to real vehicles.
+
+The programs are solved with SciPy's HiGHS linear-programming interface. Among minimum-cost schedules, a second optimization minimizes $\sum_{i\in\mathcal I}\sum_{t\in\mathcal T_i}(t-i)p_{i,t}\Delta t$, avoiding unnecessary postponement. Exported flows are checked for energy conservation, permitted destinations and the original-profile ceiling.
+
+\subsection{Peak minimization and cost tie-breaking}
+Using the same constraints~\eqref{eq:energy}--\eqref{eq:nonnegative}, the peak-oriented model is
+\begin{equation}
+ \min_{p,z}\quad z,\qquad P_t\leq z,\quad 0\leq z\leq P^{\max}_{d,q}\quad\forall t\in\mathcal T.
+ \label{eq:peakobjective}
+\end{equation}
+The symbol $z$ is retained from the conference article. Here, peak minimization and cost minimization are solved lexicographically rather than combined through a weight $\beta$. After obtaining $z^*$, a second linear program minimizes~\eqref{eq:cost} subject to $P_t\leq z^*+\epsilon$, with $\epsilon=10^{-7}$ kW. No third minimum-delay objective is imposed in this case.
+
+For an independent optimality check, any destination window $[a,b]$ must accommodate all source blocks whose permitted destinations lie entirely inside it. Consequently,
+\begin{equation}
+ z^*\geq\max_{1\leq a\leq b\leq96}
+ \frac{\sum_{i:\mathcal T_i\subseteq\{a,\ldots,b\}}E_i}
+ {(b-a+1)\Delta t}.
+ \label{eq:peakcertificate}
+\end{equation}
+The linear-programming optimum matches this lower bound to within $10^{-6}$ kW in all 60 peak-minimization cases. Exported flows also satisfy the energy, timing and power constraints.
+
+Let $C^{C},Z^{C}$ denote cost and peak of the cost-minimizing schedule and $C^{P},Z^{P}$ those of the peak-minimizing schedule. Up to numerical tolerance, $C^{C}\leq C^{P}$ and $Z^{P}\leq Z^{C}$. However, $C^{P}$ need not be smaller than the original cost: the original profile may no longer be admissible at the smaller optimum peak $z^*$.
+
+\subsection{Prices, scenarios and scope}
+The price vector is the Portuguese marginal-price row of the OMIE file identified as 1 August 2021, converted from EUR/MWh to EUR/kWh. This same 24-hour vector is repeated for all test days and expanded to quarter-hours. It is a reference-price scenario, not the historical prices of September--October 2025 or a retail tariff including network charges and taxes.
+
+The original four cases are (S1) BAU, (S2) cost-minimized BAU demand, (S3) unoptimized day-ahead forecast, and (S4) cost-minimized forecast demand. We add (S5) peak-minimized BAU demand and (S6) peak-minimized forecast demand. All optimization cases use the same price vector and postponement rule, and the ceiling derived from their corresponding original profile. The 30-day forecasts and existing cost-optimal schedules are reused without retraining the LSTM. Each optimization preserves its own input energy; forecast energy is not normalized to the real daily total.
+
+S2 is a retrospective reference with full knowledge of the BAU target day. Comparing S4 with S2 tests sensitivity to the demand input, not realized forecast value or economic regret, because requested energy and the derived numerical peak ceilings can differ. The model contains neither feeder base load nor power-flow constraints. Reported peaks refer to aggregated EV power, not feeder or transformer loading. The aggregate postponement rule is assumed and does not establish that real vehicles remain connected for the required time.
+
+\subsection{Forecast and scheduling indicators}
+For $e_t=\hat P_t-P_t$, the forecast indicators are
+\begin{align}
+\mathrm{MAE}&=\frac{1}{N}\sum_t|e_t|,&
+\mathrm{RMSE}&=\sqrt{\frac{1}{N}\sum_t e_t^2},\\
+\mathrm{MBE}&=\frac{1}{N}\sum_t e_t,&
+\mathrm{WAPE}&=100\frac{\sum_t|e_t|}{\sum_tP_t},\\
+R^2&=1-\frac{\sum_te_t^2}{\sum_t(P_t-\bar P)^2}.&&
+\end{align}
+Negative MBE denotes underestimation. MAPE is not the principal metric because target power can be zero or close to zero. The RMSE uses all intervals jointly and is not the arithmetic mean of daily RMSE values.
+
+Daily energy error is $\Delta\sum_{t\in d}e_t$; daily peak error is $\max_t\hat P_{d,t}-\max_tP_{d,t}$. Their absolute errors and signed energy bias complement interval metrics. Scheduling indicators are estimated energy cost, daily energy and maximum mean quarter-hour power, with feasibility and non-increasing original peak verified as formulation properties. Objective comparisons report daily differences $C^{P}-C^{C}$ and $Z^{C}-Z^{P}$. Mean daily peaks are distinguished from the maximum peak over the full month; mean daily percentage reductions are distinguished from ratios of mean peaks. A feasible schedule has zero modeled energy deficit by equality~\eqref{eq:energy}; this does not demonstrate delivery to actual vehicles. Cost reductions are summarized over all 30 days, matching original and optimized outcomes within each input profile.
+
+\section{Results}
+\subsection{Forecast accuracy on validation and test periods}
+Table~\ref{tab:forecast} separates validation, used for model selection, from the 30-day test. The test MAE is 18.76 kW and RMSE is 24.68 kW. WAPE is 62.25\% and $R^2$ is 0.135, showing that the residual error remains substantial. The mean daily energy error is negative, but signed errors compensate across days: daily energy MAE is 191.04 kWh, much larger than the magnitude of the mean bias of 54.61 kWh/day.
+The scatter plots in Figure~\ref{fig:scatter} show forecasts concentrated in a narrower range than the reconstructed targets, including substantial underestimation of high-power observations. This helps explain why improvements in average power errors need not imply accurate peak prediction.
+\begin{table}[!htbp]\centering
+\caption{Daily LSTM accuracy. Validation comprises 1,344 quarter-hours; test comprises 2,880.}
+\label{tab:forecast}
+\begin{tabular}{lrr}\toprule
+Metric & Validation & Test\\\midrule
+\input{tables/forecast_metrics.tex}\\\bottomrule
+\end{tabular}
+
+\par\vspace{12pt}
+\begin{minipage}{\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/forecast_scatter.pdf}
+\captionof{figure}{Predicted versus BAU quarter-hour power. The dashed line denotes exact agreement. The target is BAU demand, not a metered instantaneous trace.}
+\label{fig:scatter}
+\end{minipage}
+\end{table}
+
+
+\subsection{Temporal evolution of BAU and daily forecasts}
+Figure~\ref{fig:temporalenergy} compares daily BAU energy with the energy obtained by summing the 96 daily forecasts. Training, validation and test are shown in separate panels with their actual dates. Training predictions use the final fitted model on the training sample and are in-sample descriptive results, not historical out-of-sample forecasts. Validation and test predictions use the same frozen weights and the issue-time information policy described above. Daily aggregation highlights energy deviations but can conceal errors within the day.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{figures/temporal_daily_energy.pdf}
+\caption{Daily BAU and LSTM forecast energy across training (954 days), validation (14 days) and test (30 days). Panel date scales differ to make each period readable. Training predictions are in-sample; validation was used for model selection. Each energy value sums 96 quarter-hour power values multiplied by 0.25 h.}
+\label{fig:temporalenergy}
+\end{figure}
+
+Figure~\ref{fig:temporalpower} retains all 2,880 quarter-hour observations from the 30 test days, displayed in consecutive five-day panels. The comparison uses the unoptimized BAU and forecast profiles. It reveals timing and peak deviations that are not visible in daily energy totals. No test-day observations are supplied to that day's forecast.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth,height=0.78\textheight,keepaspectratio]{figures/temporal_test_power.pdf}
+\caption{Temporal comparison of BAU and day-ahead LSTM power over all 30 test days (7 September--6 October 2025). Each panel covers five consecutive days at 15-minute resolution; all panels use the same power scale. Forecasts are issued once at midnight for the complete target day, without intraday updating.}
+\label{fig:temporalpower}
+\end{figure}
+
+\subsection{Comparison with causal reference forecasts}
+Table~\ref{tab:baselines} gives test-set reference results. The LSTM improves interval MAE and RMSE over both simple references. However, its daily peak MAE is 45.95 kW, compared with 23.79 and 26.39 kW for the previous-day and previous-week references. Daily energy MAE is only moderately lower than these references, and its daily energy RMSE is not lower. Figure~\ref{fig:errors} displays daily errors without cancellation into a single signed average.
+\begin{table}[htbp]\centering
+\caption{Test-set comparison. Power MAE/RMSE and peak MAE are in kW; energy MAE is in kWh/day.}
+\label{tab:baselines}
+\begin{tabular}{lrrrr}\toprule
+Model & MAE & RMSE & Energy MAE & Peak MAE\\\midrule
+\input{tables/baselines.tex}\\\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/daily_errors.pdf}
+\caption{Signed test-day errors in total energy and peak magnitude. Boxes show their distribution across the 30 days. Errors are forecast minus BAU values.}
+\label{fig:errors}
+\end{figure}
+
+\subsection{Peak-preserving optimization and estimated costs}
+For cost minimization, all 60 profile-day problems have optimal solutions: 30 for BAU demand and 30 for forecast demand. Each solution conserves the energy of every source block, respects the 60-minute postponement rule and has a peak no larger than its corresponding original profile. Feasibility is expected from the identity schedule described above, not a measure of forecast performance.
+
+Table~\ref{tab:optimization} summarizes estimated costs over the same 30 days for each profile. For BAU demand, the cost decreases from EUR~1,626.16 to EUR~1,598.77, a reduction of EUR~27.39 or EUR~0.913/day on average. For forecasts, the cost decreases from EUR~1,531.30 to EUR~1,508.77, a reduction of EUR~22.53 or EUR~0.751/day. Both original and optimized outcomes preserve their own profile energy. These comparisons do not request the same energy or share the same numerical ceiling across real and forecast profiles and therefore do not establish realized savings attributable to the forecast.
+\begin{table}[htbp]\centering
+\caption{Estimated costs under the reference-price scenario, over all 30 days. Each optimization is limited to its corresponding original peak.}
+\label{tab:optimization}
+\begin{tabular}{lrrrr}\toprule
+Profile & Feasible & Original (EUR) & Optimized (EUR) & Mean reduction\\\midrule
+\input{tables/optimization.tex}\\\bottomrule
+\end{tabular}
+\end{table}
+
+Cost decreases on all 30 days for each profile. This is consistent with the original profile being feasible under its own peak ceiling. A peak that remains unchanged is compatible with cost minimization: the ceiling prevents an increase but does not directly minimize peak magnitude.
+
+\subsection{Cost versus peak minimization over the 30 days}
+The additional 60 peak-minimization problems also have optimal solutions. Across both objectives, all 120 optimized profile-day cases conserve the energy of each source block, respect the temporal destinations, and do not exceed their corresponding original peak. The LSTM and all input profiles are unchanged, so differences between objectives are caused by scheduling choices rather than a new forecast.
+
+Table~\ref{tab:costpeak} compares the objectives separately for BAU and forecast demand. For BAU demand, mean daily peak decreases from 98.20 kW under cost minimization to 53.65 kW under peak minimization, a mean absolute reduction of 44.55 kW. Mean daily cost rises from EUR~53.29 to EUR~54.33, or EUR~1.04/day. For forecasts, the corresponding peaks are 53.93 and 39.59 kW, a reduction of 14.34 kW, with cost increasing from EUR~50.29 to EUR~51.81, or EUR~1.52/day.
+
+\begin{table}[htbp]\centering\small
+\caption{Objective comparison: averages over the 30 days. $C$ and $Z$ denote daily cost (EUR) and daily peak (kW); superscripts identify cost or peak minimization. The last column is the mean of daily percentage peak reductions, not the percentage reduction between mean peaks.}
+\label{tab:costpeak}
+\begin{tabular}{lrrrrrr}\toprule
+Profile & $C^{C}$ & $C^{P}$ & $Z^{C}$ & $Z^{P}$ & $C^{P}-C^{C}$ & Reduction (\%)\\\midrule
+\input{tables/cost_peak_summary.tex}\\\bottomrule
+\end{tabular}
+\end{table}
+
+The mean of the daily percentage peak reductions is 45.60\% for BAU demand and 26.95\% for forecast demand. These values should not be confused with percentage reductions calculated from the two mean peaks. Figure~\ref{fig:month} reports all daily costs and peaks, while Appendix~\ref{app:daily} provides energy, cost and peak values for every day and strategy.
+
+\begin{figure}[p]\centering
+\includegraphics[width=\linewidth,height=0.78\textheight,keepaspectratio]{figures/cost_peak_thirty_days.pdf}
+\caption{Original, cost-minimized and peak-minimized outcomes for the same 30 days. From top to bottom: BAU cost and peak, followed by forecast-demand cost and peak. Peaks are maxima of mean quarter-hour EV power within each day, not feeder or month-wide peaks. Energy is conserved separately for each input profile. Coincident curves can hide one another.}
+\label{fig:month}
+\end{figure}
+
+A large decrease in mean daily peaks does not imply the same decrease in the month-wide maximum. For BAU demand, the maximum across the 30 daily peaks decreases only from 136.85 to 131.78 kW. For forecasts it decreases from 71.13 to 53.06 kW. Parcels near the end of the daily horizon have fewer postponement options because energy is not allowed beyond midnight. These differences emphasize the need to identify the peak statistic being evaluated.
+
+
+\subsection{Sensitivity to maximum postponement}
+The same 30 BAU profiles and frozen daily LSTM forecasts are optimized with maximum postponement $H=15$, 30 and 60 min. These cases permit delivery in the source quarter-hour or the next one, two or four intervals, respectively. All other inputs are fixed: energy for each source block, the reference-price vector, the original-profile power ceiling, no anticipation and no delivery after midnight. Forecasts are not retrained or energy-normalized. This produces 360 optimized profile-day cases across the two inputs, three postponement bounds and two objectives, including the 120 reference cases at 60 min.
+
+\begin{table}[htbp]\centering\small
+\caption{Postponement sensitivity: averages over the same 30 days. $H$ is in minutes, $E$ in kWh/day, costs in EUR/day and peaks in kW. $C_C,C_P$ denote cost under cost and peak minimization; $Z_C,Z_P$ are the corresponding mean daily peaks. $\Delta C_C$ is the saving relative to each input's unoptimized cost.}
+\label{tab:delaysensitivity}
+\begin{tabular}{lrrrrrrr}\toprule
+Input & $H$ & $E$ & $C_C$ & $\Delta C_C$ & $C_P$ & $Z_C$ & $Z_P$\\\midrule
+\input{tables/delay_sensitivity.tex}\\\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:delaysensitivity} shows that additional postponement increases the cost saving under cost minimization. For BAU, the saving rises from EUR~0.24/day at 15 min to EUR~0.49/day at 30 min and EUR~0.91/day at 60 min. The corresponding forecast savings are EUR~0.21, 0.42 and 0.75/day. The mean daily peaks remain at 98.20 kW for BAU and 53.93 kW for forecasts in the cost-oriented schedules.
+
+Under peak minimization, mean daily BAU peaks decrease from 67.49 to 60.48 and 53.65 kW as $H$ increases; forecast peaks decrease from 43.40 to 41.10 and 39.59 kW. The larger postponement window therefore yields progressively lower minimum peaks. However, the associated cost need not decrease: each case first enforces its own minimum peak, and only then minimizes cost. Increasing $H$ can impose a lower optimal peak and thus a more expensive cost tie-break, as observed for the LSTM profiles.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/delay_sensitivity.pdf}
+\caption{Sensitivity of mean daily cost and mean daily EV peak to maximum postponement. Solid curves denote cost minimization; dashed curves denote peak minimization with cost tie-breaking. Each input retains its own energy and original peak ceiling across all postponement values. Cross-input cost differences are not realized forecast savings.}
+\label{fig:delaysensitivity}
+\end{figure}
+
+All 360 optimized cases are feasible and conserve source-block energy while respecting their original-profile ceilings. The 60-minute results reproduce the previous experiment. Independent peak certificates and checks of the primary optimum confirm that a larger permitted destination set cannot increase the minimum cost or the minimum peak. These are aggregate planning sensitivities, not evidence that individual vehicles can remain connected for the assumed postponement.
+
+\subsection{Illustrative reference-day comparison}
+Figure~\ref{fig:example} illustrates 6 October using the frozen 30-day forecast model. BAU energy is 471.22 kWh and forecast energy is 871.42 kWh, conserved by both objectives. For BAU demand, peak minimization reduces the peak from 60.84 to 30.84 kW relative to cost minimization, while cost rises from EUR~35.13 to EUR~35.45. For the forecast, the peak decreases from 69.34 to 51.01 kW and cost rises from EUR~64.88 to EUR~67.43. These within-profile objective differences are interpretable trade-offs; the difference between BAU and forecast totals is not a realized benefit of forecasting.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth,height=0.78\textheight,keepaspectratio]{figures/cost_peak_oct06.pdf}
+\caption{Original and two optimized schedules on the final test day. Panels (a)--(b) show cost minimization for BAU and forecast demand; panels (c)--(d) show peak minimization for the same inputs. Each panel compares its optimized schedule with the corresponding original profile. The dashed curve shows the unchanged historical reference-price vector on the right axis. The forecast belongs to the 30-day experiment, not an earlier isolated-day model.}
+\label{fig:example}
+\end{figure}
+
+\section{Discussion and Limitations}
+The postponement sensitivity shows that the scheduling benefit depends on the assumed temporal freedom. Even 15 minutes permits peak reduction, while extending the bound to 30 and 60 minutes produces additional gains. Cost savings remain modest under the reference-price vector. These conclusions concern controlled changes within each input profile, not a comparison of realized operational value between BAU and forecasts.
+
+The results support a limited conclusion: this LSTM is more accurate than the tested causal references for quarter-hour power MAE and RMSE, but not for daily peak magnitude. The relatively low $R^2$, high WAPE and large daily energy errors preclude a general claim of highly accurate demand prediction. Peak-oriented planning should not infer strong performance from interval error reductions alone. The ability to reduce the peak of an estimated profile does not mean that its original peak was forecast accurately.
+
+Feasibility is not a forecast-quality or service-quality indicator in this formulation. Both original profiles are admissible by construction. A smoother or underestimated forecast may have a lower peak and energy total than BAU demand, while an overestimated forecast may request unnecessary energy. The forecast is retained as produced by the model rather than rescaled with knowledge of the realized daily total. Accordingly, the BAU and forecast optimizations can have different requested energies and different numerical power ceilings, although both use the same no-peak-increase rule. Lower forecast-based cost must not be interpreted as better decisions for the same realized demand.
+
+The two objectives exhibit a clear planning trade-off. Cost minimization can leave the original peak unchanged because the energy can be moved toward cheaper intervals without an incentive to reduce the maximum. Peak minimization flattens demand as far as the allowed destinations permit, and cost tie-breaking avoids unnecessarily expensive schedules at that optimum. Nevertheless, peak minimization costs more than cost minimization on these profiles and can cost more than the unoptimized profile. Averaged over the month, peak-minimized BAU demand costs EUR~54.33/day versus EUR~54.21/day originally; the forecast costs EUR~51.81/day versus EUR~51.04/day originally. No single objective dominates simultaneously in both cost and peak.
+
+The bounded-postponement formulation retains temporal information: unlike unrestricted daily redistribution, each parcel is linked to its original interval and a limited set of later intervals. Nevertheless, it remains an assumed aggregate flexibility model. It does not identify which vehicles can supply the implied flexibility, include connector exclusivity or validate charging after actual departure. This is a planning sensitivity analysis rather than a replacement for a physically validated session-level controller.
+
+Several data and evaluation limitations remain. The duplicate key lacks primary event identifiers. Demand is reconstructed with constant session power, and the completed-session input policy omits ongoing activity. Validation targets near the first test issue are restricted to records already completed then, whereas test targets are evaluated ex post. Meter traces and primary event identifiers would improve both causal inputs and target consistency.
+
+The profile-derived ceilings do not represent an external engineering capacity. Actual network capacity could impose further restrictions and cause infeasibility, which is not tested by the present relative-ceiling experiment. The 30-day period is one consecutive segment, and dates were previously used in exploratory work. There is one training seed and no repeated-season or site-level holdout. Therefore the study provides descriptive results for this configuration, not confirmatory evidence of broad generalization.
+
+Finally, the historical reference-price vector is repeated every day. It supports a controlled comparison but not historical procurement accounting for the test month. Distribution-grid effects are not simulated. Costs exclude network charges, penalties, advance commitments and corrective purchases. The study does not execute forecast schedules against real demand and cannot establish realized savings or actual energy delivery. These questions require a separately defined evaluation and are outside the present manuscript's experiments.
+
+\section{Conclusions}
+This study evaluated a daily 96-output LSTM and aggregate charging optimization on 30 target days excluded from fitting and validation of the evaluated model. Event-level duplicate consolidation and issue-time filtering were applied consistently. The LSTM reduced interval MAE and RMSE relative to two causal references, but had materially worse daily peak error and substantial energy error.
+
+Both objectives conserved the requested energy, respected the maximum 60-minute postponement and did not increase the corresponding original peak in all 120 profile-day cases. Cost minimization reduced mean cost by EUR~0.913/day for BAU demand and EUR~0.751/day for forecasts. Relative to cost minimization, peak minimization reduced the mean daily peak by 44.55 and 14.34 kW, at mean additional costs of EUR~1.04/day and EUR~1.52/day, respectively. Feasibility and the possibility of a non-increasing cost for the cost-minimizing problem follow from the original profile remaining admissible. The difference between optimized BAU and forecast costs cannot be read as realized economic value because input energies differ and execution is not evaluated.
+
+Sensitivity tests at 15, 30 and 60 minutes confirm that greater postponement increases the attainable cost saving and lowers the minimum peak, with energy conserved in all 360 optimized cases. The associated cost of peak minimization can increase as the minimum attainable peak is reduced.
+
+The main outcome is a reproducible separation of forecast accuracy, objective-dependent cost--peak trade-offs and formulation properties. Before making operational claims, the framework requires stronger primary data, an independently justified physical capacity constraint, appropriate dated prices and evaluation of how forecast-based decisions perform against realized demand.
+
+
+\authorcontributions{To be confirmed by the authors before submission.}
+\funding{Funding agencies and grant identifiers to be confirmed by the authors before submission.}
+\institutionalreview{Applicability and any required approval to be confirmed by the authors before submission.}
+\informedconsent{Applicability to be confirmed by the authors before submission.}
+\dataavailability{The cost experiment is documented in \nolinkurl{comparacao_agregada_30_dias_picos_proprios.ipynb}; the objective comparison is in \nolinkurl{comparacao_custo_pico_30_dias.ipynb}. This draft package includes derived metrics, protocols, verification reports and tables. Raw charging data redistribution and public code access require confirmation by the authors. No public repository or raw-data license is claimed here.}
+\acknowledgments{Acknowledgments and the disclosure of assistance used in manuscript preparation are to be reviewed by the authors before submission.}
+\conflictsofinterest{Conflict-of-interest statement to be confirmed by all authors before submission.}
+\par\noindent\begin{minipage}{\linewidth}
+\abbreviations{Abbreviations}{
+\begin{tabular}{ll}
+BAU & Business as usual\\
+EV & Electric vehicle\\
+LSTM & Long short-term memory\\
+MAE & Mean absolute error\\
+RMSE & Root mean squared error\\
+MBE & Mean bias error\\
+WAPE & Weighted absolute percentage error\\
+SARIMA & Seasonal autoregressive integrated moving average\\
+XGBoost & Extreme gradient boosting
+\end{tabular}}
+\end{minipage}
+\appendixtitles{yes}
+\appendixstart
+\appendix
+\section{Daily Cost, Energy and Peak Results}\label{app:daily}
+All dates are in 2025. The tables in this appendix report the 60-minute reference case: 30 original profiles per demand input and 120 optimized profile-day cases across the two objectives. The 15- and 30-minute sensitivity results are summarized in Table~\ref{tab:delaysensitivity}. Within each table, all three strategies use the same daily energy $E$ (kWh). $C_0,C_C,C_P$ denote original, cost-minimized and peak-minimized cost (EUR), while $Z_0,Z_C,Z_P$ are their mean-quarter-hour peaks (kW). Costs use the reference-price scenario, and optimized peaks do not exceed $Z_0$.
+
+\begin{table}[htbp]\centering\small
+\caption{BAU: complete daily comparison. Energy $E$ is conserved in all three strategies.}
+\label{tab:dailyobserved}
+\begin{tabular}{lrrrrrrr}\toprule
+Day & $E$ & $C_0$ & $C_C$ & $C_P$ & $Z_0$ & $Z_C$ & $Z_P$\\\midrule
+\input{tables/cost_peak_observed_daily.tex}\\
+\bottomrule\end{tabular}
+\end{table}
+
+\begin{table}[htbp]\centering\small
+\caption{Forecast demand: complete daily comparison, using the same forecasts for both objectives. Energy $E$ is conserved in all three strategies.}
+\label{tab:dailyforecast}
+\begin{tabular}{lrrrrrrr}\toprule
+Day & $E$ & $C_0$ & $C_C$ & $C_P$ & $Z_0$ & $Z_C$ & $Z_P$\\\midrule
+\input{tables/cost_peak_forecast_daily.tex}\\
+\bottomrule\end{tabular}
+\end{table}
+
+
+\clearpage
+\section{Supplementary Forecasting-Model Comparisons}\label{app:models}
+Several forecasting models were evaluated, including persistence, linear regression, decision trees, random forests, XGBoost, LightGBM, LSTM, stacking and SARIMA. LSTM was among the models with the best results in the original exploratory comparison, particularly without clustering, and was retained for the main scheduling analysis.
+
+\subsection{Original exploratory comparison}
+Table~\ref{tab:originalmodels} reports the saved results for 6 October 2025. MAE and RMSE are in kW; NRMSE is RMSE divided by the maximum reference power. These results precede the duplicate correction. The LSTM uses observations from the target day, and clustering uses contemporaneous reference power, introducing target leakage. This comparison therefore does not represent a forecast issued entirely on the preceding day.
+
+\begin{table}[htbp]\centering\small
+\caption{Original exploratory results for 6 October 2025. ``With'' and ``Without'' refer to clustering. Enhanced denotes the optimized LSTM variant, not charging-schedule optimization. Results with clustering contain target leakage.}
+\label{tab:originalmodels}
+\begin{tabular}{llrrrr}\toprule
+Clustering & Model & MAE & RMSE & NRMSE (\%) & $R^2$\\\midrule
+\input{tables/original_models.tex}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\subsection{Corrected day-ahead comparison}
+Table~\ref{tab:dailymodels} presents the comparison using corrected data, 954 training days, 14 validation days and the same 30 test days (7 September--6 October 2025). Each model predicts all 96 quarter-hours at midnight using only information available by issue time. Model parameters remain fixed throughout evaluation, and clustering based on target power is excluded.
+
+Model selection uses validation RMSE only. XGBoost achieved the lowest value, while LSTM remained among the strongest candidates. The comparison uses limited model configurations, and these test days had already been explored in earlier experiments. The two tables describe different protocols and should be interpreted separately.
+
+\begin{table}[htbp]\centering\small
+\caption{Corrected day-ahead comparison. V-RMSE is validation power RMSE; the remaining columns are test metrics. Power errors are in kW; energy MAE is in kWh/day.}
+\label{tab:dailymodels}
+\begin{tabular}{lrrrrr}\toprule
+Model & V-RMSE & MAE & RMSE & Energy MAE & Peak MAE\\\midrule
+\input{tables/daily_models.tex}\\\bottomrule
+\end{tabular}
+\end{table}
+
+
+\clearpage
+\begin{adjustwidth}{-\extralength}{0cm}
+\reftitle{References}
+\bibliography{references}
+\PublishersNote{}
+\end{adjustwidth}
+\end{document}

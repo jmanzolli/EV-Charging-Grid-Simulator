@@ -1,0 +1,17 @@
+{
+  "pages": 24,
+  "original_mdpi_class_unchanged": true,
+  "class_sha256": "934058105b2a8d87cfa5a8e4d888f01e73fd48cfc80d8c2ac4c45985a2b71d5c",
+  "references_style": "Definitions/mdpi.bst (BibTeX)",
+  "author_metadata_source": "User-supplied MDPI ZIP",
+  "scientific_content_source": "Current daily aggregate manuscript",
+  "editorial_declarations": "Pending author confirmation",
+  "visual_review": "All pages reviewed; figure legends and appendix tables checked",
+  "scatter_layout": "Validation and test side by side; page 9 visually verified",
+  "training_loss_layout": "Single horizontal panel, shared scale from zero; actual training and validation losses",
+  "metrics_scatter_spacing": "Grouped with fixed 12pt gap, page 9 visually verified",
+  "temporal_figures": "Pages 10\u201311 visually verified; training explicitly in sample; all 2880 test bins retained",
+  "delay_sensitivity": "15, 30 and 60 min; 360 verified optimized cases; table and figure visually reviewed",
+  "rmse_label": "RMSE (kW); definition over all intervals preserved",
+  "abstract_introduction_revision": "197-word abstract; conclusions and 15/30/60-min sensitivity highlighted; first 3 pages visually reviewed"
+}

@@ -1,0 +1,3 @@
+Perfil,Dias avaliados,Dias viáveis,Dias inviáveis,Dias com custo menor,Dias com custo maior,Custo original nos dias viáveis (€),Custo otimizado nos dias viáveis (€),Redução média nos dias viáveis (€),Redução total nos dias viáveis (€)
+Real,30,30,0,30,0,1626.1633283064396,1598.771420645203,0.9130635887078924,27.391907661236772
+Previsto,30,30,0,30,0,1531.29779913574,1508.766938172508,0.7510286987743985,22.530860963231955

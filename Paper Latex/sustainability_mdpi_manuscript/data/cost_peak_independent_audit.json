@@ -1,0 +1,10 @@
+{
+  "cases_checked": 60,
+  "energy_by_origin": true,
+  "maximum_delay_60min": true,
+  "no_anticipation": true,
+  "own_original_peak_bound": true,
+  "minimum_peak_not_above_cost_plan": true,
+  "minimum_peak_cost_not_below_minimum_cost": true,
+  "forecasts_unchanged": true
+}

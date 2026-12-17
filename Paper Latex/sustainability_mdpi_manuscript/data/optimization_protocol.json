@@ -1,0 +1,462 @@
+{
+  "limit_policy": "For each day and profile, optimized peak cannot exceed the corresponding input peak at the same 15-minute resolution",
+  "max_delay_minutes": 60,
+  "no_anticipation": true,
+  "energy_conservation": "per source block",
+  "end_of_day": "No energy beyond midnight",
+  "sessions_created": false,
+  "reoptimization": false,
+  "tariff": "Same OMIE 2021-08-01 vector for each day, not the historical seven-day prices",
+  "days": [
+    {
+      "day": "2025-09-07",
+      "limits_kw": {
+        "BAU": 104.7094948003748,
+        "Previsão diária": 45.930363,
+        "BAU otimizado": 104.7094948003748,
+        "Previsão otimizada": 45.930363
+      },
+      "statuses": {
+        "BAU": "Perfil original",
+        "Previsão diária": "Perfil original",
+        "BAU otimizado": "optimal",
+        "Previsão otimizada": "optimal"
+      }
+    },
+    {
+      "day": "2025-09-08",
+      "limits_kw": {
+        "BAU": 119.970341322097,
+        "Previsão diária": 52.558857,
+        "BAU otimizado": 119.970341322097,
+        "Previsão otimizada": 52.558857
+      },
+      "statuses": {
+        "BAU": "Perfil original",
+        "Previsão diária": "Perfil original",
+        "BAU otimizado": "optimal",
+        "Previsão otimizada": "optimal"
+      }
+    },
+    {
+      "day": "2025-09-09",
+      "limits_kw": {
+        "BAU": 92.27372931701264,
+        "Previsão diária": 65.22912,
+        "BAU otimizado": 92.27372931701264,
+        "Previsão otimizada": 65.22912
+      },
+      "statuses": {
+        "BAU": "Perfil original",
+        "Previsão diária": "Perfil original",
+        "BAU otimizado": "optimal",
+        "Previsão otimizada": "optimal"
+      }
+    },
+    {
+      "day": "2025-09-10",
+      "limits_kw": {
+        "BAU": 102.22930661389516,
+        "Previsão diária": 59.848125,
+        "BAU otimizado": 102.22930661389516,
+        "Previsão otimizada": 59.848125
+      },
+      "statuses": {
+        "BAU": "Perfil original",
+        "Previsão diária": "Perfil original",
+        "BAU otimizado": "optimal",
+        "Previsão otimizada": "optimal"
+      }
+    },
+    {
+      "day": "2025-09-11",
+      "limits_kw": {
+        "BAU": 100.89541245124788,
+        "Previsão diária": 54.47586,
+        "BAU otimizado": 100.89541245124788,
+        "Previsão otimizada": 54.47586
+      },
+      "statuses": {
+        "BAU": "Perfil original",
+        "Previsão diária": "Perfil original",
+        "BAU otimizado": "optimal",
+        "Previsão otimizada": "optimal"
+      }
+    },
+    {
+      "day": "2025-09-12",
+      "limits_kw": {
+        "BAU": 131.78235545998533,
+        "Previsão diária": 64.16404,
+        "BAU otimizado": 131.78235545998533,
+        "Previsão otimizada": 64.16404
+      },
+      "statuses": {
+        "BAU": "Perfil original",
+        "Previsão diária": "Perfil original",
+        "BAU otimizado": "optimal",
+        "Previsão otimizada": "optimal"
+      }
+    },
+    {
+      "day": "2025-09-13",
+      "limits_kw": {
+        "BAU": 128.69496088958294,
+        "Previsão diária": 59.464127,
+        "BAU otimizado": 128.69496088958294,
+        "Previsão otimizada": 59.464127
+      },
+      "statuses": {
+        "BAU": "Perfil original",
+        "Previsão diária": "Perfil original",
+        "BAU otimizado": "optimal",
+        "Previsão otimizada": "optimal"
+      }
+    },
+    {
+      "day": "2025-09-14",
+      "limits_kw": {
+        "BAU": 118.72816506959713,
+        "Previsão diária": 59.6442,
+        "BAU otimizado": 118.72816506959713,
+        "Previsão otimizada": 59.6442
+      },
+      "statuses": {
+        "BAU": "Perfil original",
+        "Previsão diária": "Perfil original",
+        "BAU otimizado": "optimal",
+        "Previsão otimizada": "optimal"
+      }
+    },
+    {
+      "day": "2025-09-15",
+      "limits_kw": {
+        "BAU": 112.78975492761997,
+        "Previsão diária": 67.59301,
+        "BAU otimizado": 112.78975492761997,
+        "Previsão otimizada": 67.59301
+      },
+      "statuses": {
+        "BAU": "Perfil original",
+        "Previsão diária": "Perfil original",
+        "BAU otimizado": "optimal",
+        "Previsão otimizada": "optimal"
+      }
+    },
+    {
+      "day": "2025-09-16",
+      "limits_kw": {
+        "BAU": 119.53709792647228,
+        "Previsão diária": 53.054985,
+        "BAU otimizado": 119.53709792647228,
+        "Previsão otimizada": 53.054985
+      },
+      "statuses": {
+        "BAU": "Perfil original",
+        "Previsão diária": "Perfil original",
+        "BAU otimizado": "optimal",
+        "Previsão otimizada": "optimal"
+      }
+    },
+    {
+      "day": "2025-09-17",
+      "limits_kw": {
+        "BAU": 109.39709863332344,
+        "Previsão diária": 57.479492,
+        "BAU otimizado": 109.39709863332344,
+        "Previsão otimizada": 57.479492
+      },
+      "statuses": {
+        "BAU": "Perfil original",
+        "Previsão diária": "Perfil original",
+        "BAU otimizado": "optimal",
+        "Previsão otimizada": "optimal"
+      }
+    },
+    {
+      "day": "2025-09-18",
+      "limits_kw": {
+        "BAU": 70.0196650246031,
+        "Previsão diária": 61.124046,
+        "BAU otimizado": 70.0196650246031,
+        "Previsão otimizada": 61.124046
+      },
+      "statuses": {
+        "BAU": "Perfil original",
+        "Previsão diária": "Perfil original",
+        "BAU otimizado": "optimal",
+        "Previsão otimizada": "optimal"
+      }
+    },
+    {
+      "day": "2025-09-19",
+      "limits_kw": {
+        "BAU": 80.19751189245947,
+        "Previsão diária": 50.871025,
+        "BAU otimizado": 80.19751189245947,
+        "Previsão otimizada": 50.871025
+      },
+      "statuses": {
+        "BAU": "Perfil original",
+        "Previsão diária": "Perfil original",
+        "BAU otimizado": "optimal",
+        "Previsão otimizada": "optimal"
+      }
+    },
+    {
+      "day": "2025-09-20",
+      "limits_kw": {
+        "BAU": 99.80425906785234,
+        "Previsão diária": 46.07034,
+        "BAU otimizado": 99.80425906785234,
+        "Previsão otimizada": 46.07034
+      },
+      "statuses": {
+        "BAU": "Perfil original",
+        "Previsão diária": "Perfil original",
+        "BAU otimizado": "optimal",
+        "Previsão otimizada": "optimal"
+      }
+    },
+    {
+      "day": "2025-09-21",
+      "limits_kw": {
+        "BAU": 57.11008391015707,
+        "Previsão diária": 35.744904,
+        "BAU otimizado": 57.11008391015707,
+        "Previsão otimizada": 35.744904
+      },
+      "statuses": {
+        "BAU": "Perfil original",
+        "Previsão diária": "Perfil original",
+        "BAU otimizado": "optimal",
+        "Previsão otimizada": "optimal"
+      }
+    },
+    {
+      "day": "2025-09-22",
+      "limits_kw": {
+        "BAU": 97.38609066790944,
+        "Previsão diária": 43.542366,
+        "BAU otimizado": 97.38609066790944,
+        "Previsão otimizada": 43.542366
+      },
+      "statuses": {
+        "BAU": "Perfil original",
+        "Previsão diária": "Perfil original",
+        "BAU otimizado": "optimal",
+        "Previsão otimizada": "optimal"
+      }
+    },
+    {
+      "day": "2025-09-23",
+      "limits_kw": {
+        "BAU": 73.50098696268986,
+        "Previsão diária": 46.504272,
+        "BAU otimizado": 73.50098696268986,
+        "Previsão otimizada": 46.504272
+      },
+      "statuses": {
+        "BAU": "Perfil original",
+        "Previsão diária": "Perfil original",
+        "BAU otimizado": "optimal",
+        "Previsão otimizada": "optimal"
+      }
+    },
+    {
+      "day": "2025-09-24",
+      "limits_kw": {
+        "BAU": 117.681308343755,
+        "Previsão diária": 44.777885,
+        "BAU otimizado": 117.681308343755,
+        "Previsão otimizada": 44.777885
+      },
+      "statuses": {
+        "BAU": "Perfil original",
+        "Previsão diária": "Perfil original",
+        "BAU otimizado": "optimal",
+        "Previsão otimizada": "optimal"
+      }
+    },
+    {
+      "day": "2025-09-25",
+      "limits_kw": {
+        "BAU": 89.1121040630213,
+        "Previsão diária": 67.51859,
+        "BAU otimizado": 89.1121040630213,
+        "Previsão otimizada": 67.51859
+      },
+      "statuses": {
+        "BAU": "Perfil original",
+        "Previsão diária": "Perfil original",
+        "BAU otimizado": "optimal",
+        "Previsão otimizada": "optimal"
+      }
+    },
+    {
+      "day": "2025-09-26",
+      "limits_kw": {
+        "BAU": 136.84750998125742,
+        "Previsão diária": 53.292095,
+        "BAU otimizado": 136.84750998125742,
+        "Previsão otimizada": 53.292095
+      },
+      "statuses": {
+        "BAU": "Perfil original",
+        "Previsão diária": "Perfil original",
+        "BAU otimizado": "optimal",
+        "Previsão otimizada": "optimal"
+      }
+    },
+    {
+      "day": "2025-09-27",
+      "limits_kw": {
+        "BAU": 87.84559998872334,
+        "Previsão diária": 55.76096,
+        "BAU otimizado": 87.84559998872334,
+        "Previsão otimizada": 55.76096
+      },
+      "statuses": {
+        "BAU": "Perfil original",
+        "Previsão diária": "Perfil original",
+        "BAU otimizado": "optimal",
+        "Previsão otimizada": "optimal"
+      }
+    },
+    {
+      "day": "2025-09-28",
+      "limits_kw": {
+        "BAU": 111.43963918705686,
+        "Previsão diária": 41.745255,
+        "BAU otimizado": 111.43963918705686,
+        "Previsão otimizada": 41.745255
+      },
+      "statuses": {
+        "BAU": "Perfil original",
+        "Previsão diária": "Perfil original",
+        "BAU otimizado": "optimal",
+        "Previsão otimizada": "optimal"
+      }
+    },
+    {
+      "day": "2025-09-29",
+      "limits_kw": {
+        "BAU": 106.4854355142174,
+        "Previsão diária": 71.12567,
+        "BAU otimizado": 106.4854355142174,
+        "Previsão otimizada": 71.12567
+      },
+      "statuses": {
+        "BAU": "Perfil original",
+        "Previsão diária": "Perfil original",
+        "BAU otimizado": "optimal",
+        "Previsão otimizada": "optimal"
+      }
+    },
+    {
+      "day": "2025-09-30",
+      "limits_kw": {
+        "BAU": 88.76882356027339,
+        "Previsão diária": 46.850502,
+        "BAU otimizado": 88.76882356027339,
+        "Previsão otimizada": 46.850502
+      },
+      "statuses": {
+        "BAU": "Perfil original",
+        "Previsão diária": "Perfil original",
+        "BAU otimizado": "optimal",
+        "Previsão otimizada": "optimal"
+      }
+    },
+    {
+      "day": "2025-10-01",
+      "limits_kw": {
+        "BAU": 132.5818688794141,
+        "Previsão diária": 48.939594,
+        "BAU otimizado": 132.5818688794141,
+        "Previsão otimizada": 48.939594
+      },
+      "statuses": {
+        "BAU": "Perfil original",
+        "Previsão diária": "Perfil original",
+        "BAU otimizado": "optimal",
+        "Previsão otimizada": "optimal"
+      }
+    },
+    {
+      "day": "2025-10-02",
+      "limits_kw": {
+        "BAU": 46.44057450519714,
+        "Previsão diária": 63.13398,
+        "BAU otimizado": 46.44057450519714,
+        "Previsão otimizada": 63.13398
+      },
+      "statuses": {
+        "BAU": "Perfil original",
+        "Previsão diária": "Perfil original",
+        "BAU otimizado": "optimal",
+        "Previsão otimizada": "optimal"
+      }
+    },
+    {
+      "day": "2025-10-03",
+      "limits_kw": {
+        "BAU": 85.21744323207734,
+        "Previsão diária": 44.667114,
+        "BAU otimizado": 85.21744323207734,
+        "Previsão otimizada": 44.667114
+      },
+      "statuses": {
+        "BAU": "Perfil original",
+        "Previsão diária": "Perfil original",
+        "BAU otimizado": "optimal",
+        "Previsão otimizada": "optimal"
+      }
+    },
+    {
+      "day": "2025-10-04",
+      "limits_kw": {
+        "BAU": 82.52342013716635,
+        "Previsão diária": 41.190186,
+        "BAU otimizado": 82.52342013716635,
+        "Previsão otimizada": 41.190186
+      },
+      "statuses": {
+        "BAU": "Perfil original",
+        "Previsão diária": "Perfil original",
+        "BAU otimizado": "optimal",
+        "Previsão otimizada": "optimal"
+      }
+    },
+    {
+      "day": "2025-10-05",
+      "limits_kw": {
+        "BAU": 81.12086430909875,
+        "Previsão diária": 46.24672,
+        "BAU otimizado": 81.12086430909875,
+        "Previsão otimizada": 46.24672
+      },
+      "statuses": {
+        "BAU": "Perfil original",
+        "Previsão diária": "Perfil original",
+        "BAU otimizado": "optimal",
+        "Previsão otimizada": "optimal"
+      }
+    },
+    {
+      "day": "2025-10-06",
+      "limits_kw": {
+        "BAU": 60.8360729233172,
+        "Previsão diária": 69.33971,
+        "BAU otimizado": 60.8360729233172,
+        "Previsão otimizada": 69.33971
+      },
+      "statuses": {
+        "BAU": "Perfil original",
+        "Previsão diária": "Perfil original",
+        "BAU otimizado": "optimal",
+        "Previsão otimizada": "optimal"
+      }
+    }
+  ]
+}
