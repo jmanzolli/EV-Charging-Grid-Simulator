@@ -62,3 +62,11 @@ results/
 
 # Local forecasting input
 /forecasting/input/*.xlsx
+
+# Generated forecasting results and local binary runtime
+# Previously tracked outputs are removed from the index; local files remain.
+/forecasting/outputs/
+/forecasting/runtime/
+
+# Superseded local manuscript export (current MDPI manuscript remains tracked)
+/Paper Latex/day_ahead_aggregate_manuscript/
