@@ -1,0 +1,44 @@
+{
+  "notebooks": [
+    {
+      "name": "01_data_and_day_ahead_forecasting.ipynb",
+      "code_cells_executed": 7,
+      "elapsed_seconds": 15.53,
+      "passed": true
+    },
+    {
+      "name": "02_cost_minimization_30_days.ipynb",
+      "code_cells_executed": 9,
+      "elapsed_seconds": 6.01,
+      "passed": true
+    },
+    {
+      "name": "03_cost_vs_peak_minimization.ipynb",
+      "code_cells_executed": 7,
+      "elapsed_seconds": 7.38,
+      "passed": true
+    },
+    {
+      "name": "04_postponement_sensitivity.ipynb",
+      "code_cells_executed": 8,
+      "elapsed_seconds": 3.37,
+      "passed": true
+    },
+    {
+      "name": "05_daily_model_comparison_appendix.ipynb",
+      "code_cells_executed": 8,
+      "cached_candidate_fits": true,
+      "elapsed_seconds": 6.39,
+      "passed": true
+    }
+  ],
+  "scope": "Fresh raw-workbook execution for main notebooks 01\u201304; appendix execution with cached candidate fits",
+  "reference_run_best_epoch": 30,
+  "reference_run_training_epochs": 40,
+  "sensitivity_max_absolute_difference_from_existing_results": {
+    "Cost_mean_EUR": 0.0,
+    "Energy_mean_kWh": 0.0,
+    "Peak_daily_mean_kW": 0.0
+  },
+  "original_csv_schemas_preserved": true
+}

@@ -67,15 +67,17 @@ original peak caps; the forecast-based results are plans, not execution on actua
 
 The plotting code reads the derived, versioned data as-is; it does not train a model, infer
 new forecasts, solve an LP, edit the article, or read ignored `forecasting/outputs/` folders.
-The computations behind the input data are documented in these notebooks:
+The current English analysis notebooks are under `notebooks/article/`:
 
-- `notebooks/comparacao_agregada_30_dias_adiamento60.ipynb`: chronological daily LSTM
-  training and causal reconstruction used in the original 30-day analysis.
-- `notebooks/comparacao_agregada_30_dias_picos_proprios.ipynb`: cost-oriented schedules
-  capped by each input profile's own original peak.
-- `notebooks/comparacao_custo_pico_30_dias.ipynb`: peak minimization with cost tie-breaking.
-- `notebooks/sensibilidade_adiamento_15_30_60_min.ipynb`: 15/30/60-minute sensitivity.
-- `notebooks/comparacao_modelos_previsao_diaria_30_dias.ipynb`: supplementary model comparison.
+1. `01_data_and_day_ahead_forecasting.ipynb`: corrected records, causal inputs and daily LSTM training.
+2. `02_cost_minimization_30_days.ipynb`: own-peak cost schedules and forecasting metrics.
+3. `03_cost_vs_peak_minimization.ipynb`: peak minimization with cost tie-breaking.
+4. `04_postponement_sensitivity.ipynb`: the 15/30/60-minute sensitivity.
+5. `05_daily_model_comparison_appendix.ipynb`: optional appendix comparison; requires step 1 only.
+
+See the [analysis execution guide](../../notebooks/article/README.md). Historical originals,
+including the superseded fixed-ceiling experiment, are preserved under `notebooks/exploratory/`;
+they are not prerequisites for the current workflow.
 
 The added `training_history.csv` is the recorded history of the frozen LSTM, and
 `reference_day_profiles.csv` is the exact six-curve export used by the final reference-day

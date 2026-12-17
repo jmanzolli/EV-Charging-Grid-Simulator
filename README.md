@@ -1,12 +1,18 @@
 # EV Charging Grid Simulator
 
+**Two studies share this repository.** For the current Sustainability article on daily
+forecasting and aggregate scheduling, start with the English notebooks in
+[`notebooks/article/`](notebooks/article/README.md), in the order **01 → 02 → 03 → 04**.
+The optional model comparison is notebook **05**. The Pyomo/session and grid-analysis
+workflow described below belongs to the original conference study.
+
 This repository studies smart charging for a public EV charging hub using real charging-session data from Coimbra, Portugal. The current codebase combines three layers:
 
 - data loading and preprocessing for charging sessions, OMIE electricity prices, and representative baseload profiles,
 - Pyomo-based optimization models for EV charging rescheduling,
 - pandapower-based validation of grid impacts such as transformer loading and low-voltage bus voltage.
 
-The main reproducible workflow is centered on [paper_analysis.py](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/paper_analysis.py). It generates the summary tables and figures used by the paper material under [Paper Latex/generated](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/Paper%20Latex/generated) and stores analysis results in [results/paper_analysis](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/results/paper_analysis).
+The original conference workflow is centered on [paper_analysis.py](paper_analysis.py). It generates the summary tables and figures used by the paper material under [Paper Latex/generated](Paper%20Latex/generated) and stores analysis results in [results/paper_analysis](results/paper_analysis).
 
 ## Repository Purpose
 
@@ -18,9 +24,9 @@ The repository evaluates how EV charging flexibility changes three things at the
 
 It also evaluates a flat retail tariff for EV users, comparing customer willingness and operator margin against direct time-of-use charging costs.
 
-## Current Main Workflow
+## Original Conference Workflow
 
-The current paper workflow compares six operating modes:
+The conference study compares six operating modes:
 
 1. `business_as_usual`
 	 Observed sessions reconstructed from the cleaned session table.
@@ -55,7 +61,7 @@ The paper workflow then computes:
 - operator break-even and tariff sensitivity,
 - transformer loading and minimum voltage metrics from pandapower.
 
-## Main Entry Point
+## Conference Analysis Entry Point
 
 Run the end-to-end paper analysis from the repository root:
 
@@ -65,15 +71,15 @@ MPLCONFIGDIR=/tmp/matplotlib python3 paper_analysis.py
 
 This script:
 
-- loads charging sessions from [Datasets/sessions_clean.csv](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/Datasets/sessions_clean.csv),
-- loads a 24-hour OMIE price vector from [Datasets/INT_PBC_EV_H_1_01_08_2021_01_08_2021.XLS](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/Datasets/INT_PBC_EV_H_1_01_08_2021_01_08_2021.XLS),
-- builds weekday baseload profiles from [Datasets/perfis_minuto_a_minuto_agosto2020.xlsx](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/Datasets/perfis_minuto_a_minuto_agosto2020.xlsx),
+- loads charging sessions from [Datasets/sessions_clean.csv](Datasets/sessions_clean.csv),
+- loads a 24-hour OMIE price vector from [Datasets/INT_PBC_EV_H_1_01_08_2021_01_08_2021.XLS](Datasets/INT_PBC_EV_H_1_01_08_2021_01_08_2021.XLS),
+- builds weekday baseload profiles from [Datasets/perfis_minuto_a_minuto_agosto2020.xlsx](Datasets/perfis_minuto_a_minuto_agosto2020.xlsx),
 - solves the optimization scenarios,
 - validates the resulting aggregate load profiles with pandapower,
-- exports CSV summaries to [results/paper_analysis](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/results/paper_analysis),
-- exports paper-ready plots and LaTeX tables to [Paper Latex/generated](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/Paper%20Latex/generated).
+- exports CSV summaries to [results/paper_analysis](results/paper_analysis),
+- exports paper-ready plots and LaTeX tables to [Paper Latex/generated](Paper%20Latex/generated).
 
-The committed metadata in [results/paper_analysis/run_metadata.json](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/results/paper_analysis/run_metadata.json) indicates the current detailed study day is `2025-02-28`, and the multi-day sample is built from the busiest days found in the cleaned session table.
+The committed metadata in [results/paper_analysis/run_metadata.json](results/paper_analysis/run_metadata.json) indicates the current detailed study day is `2025-02-28`, and the multi-day sample is built from the busiest days found in the cleaned session table.
 
 ## Setup
 
@@ -99,65 +105,65 @@ Important notes:
 
 The optimization models are mixed-integer linear programs.
 
-- The session-based model in [ev_smart_charging_sessions.py](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/ev_smart_charging_sessions.py) is the model used by the current paper workflow.
-- The older BAU-matrix model in [ev_smart_charging.py](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/ev_smart_charging.py) is still present for earlier experiments.
+- The session-based model in [ev_smart_charging_sessions.py](ev_smart_charging_sessions.py) is the model used by the current paper workflow.
+- The older BAU-matrix model in [ev_smart_charging.py](ev_smart_charging.py) is still present for earlier experiments.
 - The repository is easiest to run if `gurobi` is available, but the code also attempts open-source solvers where configured.
 
 ## Data Inputs
 
-The main input datasets under [Datasets](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/Datasets) are:
+The main input datasets under [Datasets](Datasets) are:
 
-- [Datasets/sessions_clean.csv](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/Datasets/sessions_clean.csv)
+- [Datasets/sessions_clean.csv](Datasets/sessions_clean.csv)
 	Cleaned EV charging sessions used by the current paper workflow. It contains session timestamps, connector identifiers, delivered energy, session power information, and a unique `session_id`.
-- [Datasets/INT_PBC_EV_H_1_01_08_2021_01_08_2021.XLS](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/Datasets/INT_PBC_EV_H_1_01_08_2021_01_08_2021.XLS)
+- [Datasets/INT_PBC_EV_H_1_01_08_2021_01_08_2021.XLS](Datasets/INT_PBC_EV_H_1_01_08_2021_01_08_2021.XLS)
 	OMIE daily price file used to build the representative hourly price profile.
-- [Datasets/perfis_minuto_a_minuto_agosto2020.xlsx](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/Datasets/perfis_minuto_a_minuto_agosto2020.xlsx)
+- [Datasets/perfis_minuto_a_minuto_agosto2020.xlsx](Datasets/perfis_minuto_a_minuto_agosto2020.xlsx)
 	Minute-resolution baseload workbook used to construct weekday representative profiles.
-- [Datasets/Carregamentos_Coimbra.XLSX](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/Datasets/Carregamentos_Coimbra.XLSX)
+- [Datasets/Carregamentos_Coimbra.XLSX](Datasets/Carregamentos_Coimbra.XLSX)
 	Raw charging data source used in the exploratory notebook pipeline.
-- [Datasets/INT_MERCADO_DIARIO_MIN_MAX_2_01_08_2021_31_08_2021.XLS](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/Datasets/INT_MERCADO_DIARIO_MIN_MAX_2_01_08_2021_31_08_2021.XLS)
+- [Datasets/INT_MERCADO_DIARIO_MIN_MAX_2_01_08_2021_31_08_2021.XLS](Datasets/INT_MERCADO_DIARIO_MIN_MAX_2_01_08_2021_31_08_2021.XLS)
 	Additional market data file kept in the repository for related exploration.
-- [Datasets/energia_diaria_agosto2020.xlsx](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/Datasets/energia_diaria_agosto2020.xlsx)
+- [Datasets/energia_diaria_agosto2020.xlsx](Datasets/energia_diaria_agosto2020.xlsx)
 	Additional energy-related input workbook used during earlier data exploration.
 
 ## Generated Outputs
 
 ### Analysis outputs
 
-The current analysis driver writes the following files to [results/paper_analysis](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/results/paper_analysis):
+The current analysis driver writes the following files to [results/paper_analysis](results/paper_analysis):
 
-- [results/paper_analysis/scenario_summary.csv](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/results/paper_analysis/scenario_summary.csv)
+- [results/paper_analysis/scenario_summary.csv](results/paper_analysis/scenario_summary.csv)
 	Single-day scenario comparison including cost, peak, flexibility, tariff, and grid metrics.
-- [results/paper_analysis/multiday_summary.csv](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/results/paper_analysis/multiday_summary.csv)
+- [results/paper_analysis/multiday_summary.csv](results/paper_analysis/multiday_summary.csv)
 	Multi-day comparison across the busiest sampled days.
-- [results/paper_analysis/customer_willingness.csv](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/results/paper_analysis/customer_willingness.csv)
+- [results/paper_analysis/customer_willingness.csv](results/paper_analysis/customer_willingness.csv)
 	Session-level customer comparison between BAU time-of-use charging cost and the flat tariff.
-- [results/paper_analysis/tariff_sensitivity.csv](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/results/paper_analysis/tariff_sensitivity.csv)
+- [results/paper_analysis/tariff_sensitivity.csv](results/paper_analysis/tariff_sensitivity.csv)
 	Sensitivity sweep of operator margin versus flat tariff.
-- [results/paper_analysis/run_metadata.json](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/results/paper_analysis/run_metadata.json)
+- [results/paper_analysis/run_metadata.json](results/paper_analysis/run_metadata.json)
 	Run metadata such as the detail day and multi-day sample.
 
-The folder currently also contains [results/paper_analysis/operator_economics.csv](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/results/paper_analysis/operator_economics.csv), which appears to be a previously generated artifact kept with the committed results.
+The folder currently also contains [results/paper_analysis/operator_economics.csv](results/paper_analysis/operator_economics.csv), which appears to be a previously generated artifact kept with the committed results.
 
 ### Paper-ready figures and tables
 
-The current workflow writes figures and LaTeX tables to [Paper Latex/generated](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/Paper%20Latex/generated), including:
+The current workflow writes figures and LaTeX tables to [Paper Latex/generated](Paper%20Latex/generated), including:
 
-- [Paper Latex/generated/aggregate_profiles.pdf](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/Paper%20Latex/generated/aggregate_profiles.pdf)
-- [Paper Latex/generated/peak_comparison.pdf](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/Paper%20Latex/generated/peak_comparison.pdf)
-- [Paper Latex/generated/tariff_sensitivity.pdf](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/Paper%20Latex/generated/tariff_sensitivity.pdf)
-- [Paper Latex/generated/multiday_summary.pdf](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/Paper%20Latex/generated/multiday_summary.pdf)
-- [Paper Latex/generated/customer_summary.tex](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/Paper%20Latex/generated/customer_summary.tex)
-- [Paper Latex/generated/grid_summary.tex](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/Paper%20Latex/generated/grid_summary.tex)
-- [Paper Latex/generated/operations_summary.tex](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/Paper%20Latex/generated/operations_summary.tex)
-- [Paper Latex/generated/tariff_sensitivity.tex](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/Paper%20Latex/generated/tariff_sensitivity.tex)
-- [Paper Latex/generated/multiday_summary.tex](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/Paper%20Latex/generated/multiday_summary.tex)
+- [Paper Latex/generated/aggregate_profiles.pdf](Paper%20Latex/generated/aggregate_profiles.pdf)
+- [Paper Latex/generated/peak_comparison.pdf](Paper%20Latex/generated/peak_comparison.pdf)
+- [Paper Latex/generated/tariff_sensitivity.pdf](Paper%20Latex/generated/tariff_sensitivity.pdf)
+- [Paper Latex/generated/multiday_summary.pdf](Paper%20Latex/generated/multiday_summary.pdf)
+- [Paper Latex/generated/customer_summary.tex](Paper%20Latex/generated/customer_summary.tex)
+- [Paper Latex/generated/grid_summary.tex](Paper%20Latex/generated/grid_summary.tex)
+- [Paper Latex/generated/operations_summary.tex](Paper%20Latex/generated/operations_summary.tex)
+- [Paper Latex/generated/tariff_sensitivity.tex](Paper%20Latex/generated/tariff_sensitivity.tex)
+- [Paper Latex/generated/multiday_summary.tex](Paper%20Latex/generated/multiday_summary.tex)
 
 Some PNG versions of the figures are also present in the same folder.
 
 ## Paper Build
 
-The LaTeX manuscript source is in [Paper Latex/conference_101719.tex](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/Paper%20Latex/conference_101719.tex).
+The LaTeX manuscript source is in [Paper Latex/conference_101719.tex](Paper%20Latex/conference_101719.tex).
 
 Compile it with:
 
@@ -166,63 +172,70 @@ cd "Paper Latex"
 latexmk -pdf conference_101719.tex
 ```
 
-The generated tables from [Paper Latex/generated](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/Paper%20Latex/generated) are intended to be included by the manuscript.
+The generated tables from [Paper Latex/generated](Paper%20Latex/generated) are intended to be included by the manuscript.
 
 ## Code Structure
 
 ### Core analysis and modeling
 
-- [paper_analysis.py](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/paper_analysis.py)
+- [paper_analysis.py](paper_analysis.py)
 	End-to-end driver for the current paper workflow. Defines scenarios, computes single-day and multi-day summaries, builds tariff sensitivity, creates plots, and writes LaTeX tables.
-- [ev_smart_charging_sessions.py](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/ev_smart_charging_sessions.py)
+- [ev_smart_charging_sessions.py](ev_smart_charging_sessions.py)
 	Session-based smart charging optimization model used by the current workflow.
-- [grid_validation.py](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/grid_validation.py)
+- [grid_validation.py](grid_validation.py)
 	Simplified pandapower validation layer that evaluates aggregate EV schedules plus baseload on a two-bus transformer model.
 
 ### Data loaders
 
-- [loaders/sessions.py](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/loaders/sessions.py)
+- [loaders/sessions.py](loaders/sessions.py)
 	Loads and cleans session data from CSV or parquet and converts timestamps into model-ready minute indices.
-- [loaders/omie.py](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/loaders/omie.py)
+- [loaders/omie.py](loaders/omie.py)
 	Extracts the 24-hour OMIE price vector from the Excel input.
-- [loaders/bau.py](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/loaders/bau.py)
+- [loaders/bau.py](loaders/bau.py)
 	Builds a minute-resolution BAU matrix from session-level data for older workflows.
 
 ### Legacy and exploratory scripts
 
-- [main.py](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/main.py)
-	Older paper-ready script based on the BAU matrix formulation in [ev_smart_charging.py](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/ev_smart_charging.py).
-- [main_sessions.py](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/main_sessions.py)
-	Older session-based script with plotting helpers and a more manual execution path than [paper_analysis.py](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/paper_analysis.py).
-- [main_test.py](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/main_test.py)
+- [main.py](main.py)
+	Older paper-ready script based on the BAU matrix formulation in [ev_smart_charging.py](ev_smart_charging.py).
+- [main_sessions.py](main_sessions.py)
+	Older session-based script with plotting helpers and a more manual execution path than [paper_analysis.py](paper_analysis.py).
+- [main_test.py](main_test.py)
 	Experimental script for testing the BAU-matrix workflow.
-- [ev_smart_charging.py](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/ev_smart_charging.py)
+- [ev_smart_charging.py](ev_smart_charging.py)
 	Earlier optimization model built from BAU minute-by-connector matrices instead of explicit session windows.
 
-## Notebooks
+## Notebooks and article reproduction
 
-The notebook folder documents the evolution of the project from data exploration to the current paper workflow:
+The notebook workflows are explicitly separated:
 
-- [notebooks/00_build_omie_loader_step_by_step.ipynb](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/notebooks/00_build_omie_loader_step_by_step.ipynb)
-	Step-by-step development of the OMIE price loader.
-- [notebooks/01_explore_omie_prices.ipynb](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/notebooks/01_explore_omie_prices.ipynb)
-	Exploratory analysis of OMIE prices.
-- [notebooks/02_explore_bau_profiles.ipynb](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/notebooks/02_explore_bau_profiles.ipynb)
-	Exploration of baseline charging behavior.
-- [notebooks/03_explore_charging_sessions..ipynb](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/notebooks/03_explore_charging_sessions..ipynb)
-	Session-level exploration and inspection.
-- [notebooks/04_buil_BAU_per_minute.ipynb](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/notebooks/04_buil_BAU_per_minute.ipynb)
-	Construction of minute-resolution BAU signals.
-- [notebooks/05_build_bau_by_connector.ipynb](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/notebooks/05_build_bau_by_connector.ipynb)
-	Connector-level BAU construction for the older matrix-based optimization approach.
-- [notebooks/06_paper_figures.ipynb](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/notebooks/06_paper_figures.ipynb)
-	Paper-oriented figure work.
-- [notebooks/teste.ipynb](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/notebooks/teste.ipynb)
-	Scratch notebook.
+- **Current Sustainability article:** [`notebooks/article/`](notebooks/article/README.md),
+  English notebooks with a documented execution order.
+- **Original conference study:** [`notebooks/conference/`](notebooks/conference/README.md),
+  session-based exploration and loaders.
+- **Other historical experiments:** [`notebooks/exploratory/`](notebooks/exploratory/README.md),
+  including superseded and intermediate analyses.
 
-For reproducible runs, prefer [paper_analysis.py](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/paper_analysis.py) over the notebooks.
+| Order | Current article notebook | Purpose |
+| --- | --- | --- |
+| 1 | [01_data_and_day_ahead_forecasting.ipynb](notebooks/article/01_data_and_day_ahead_forecasting.ipynb) | Corrected data, causal inputs, training, validation and 30 daily LSTM forecasts. |
+| 2 | [02_cost_minimization_30_days.ipynb](notebooks/article/02_cost_minimization_30_days.ipynb) | Cost minimization with each input's original peak cap; forecast metrics and audits. |
+| 3 | [03_cost_vs_peak_minimization.ipynb](notebooks/article/03_cost_vs_peak_minimization.ipynb) | Compare minimum cost and minimum peak with cost tie-breaking. |
+| 4 | [04_postponement_sensitivity.ipynb](notebooks/article/04_postponement_sensitivity.ipynb) | Sensitivity to maximum postponement of 15, 30 and 60 minutes. |
+| Appendix | [05_daily_model_comparison_appendix.ipynb](notebooks/article/05_daily_model_comparison_appendix.ipynb) | Compare forecasting models using validation for selection; requires step 1 only. |
 
-## Methodology Summary
+Run **01 → 02 → 03 → 04**, top to bottom in each notebook. The appendix branch is **01 → 05**.
+The local workbook `forecasting/input/ev_charging_analysis_output.xlsx` (`raw_clean` sheet)
+is required for retraining and is not distributed in Git. Install the analysis environment
+with `python -m pip install -r notebooks/article/requirements.txt`; additional appendix
+packages are listed in `requirements-model-comparison.txt` in the same folder.
+See the [complete execution guide](notebooks/article/README.md) for kernel setup, prerequisites,
+outputs and the distinction between newly computed results and the published CSV snapshot.
+
+Final article figures can be reproduced without retraining from the versioned data using
+`python scripts/article_figures/build_figures.py`.
+
+## Conference Methodology Summary
 
 At a high level, the current workflow proceeds as follows:
 
@@ -241,15 +254,15 @@ At a high level, the current workflow proceeds as follows:
 
 - The current paper workflow uses a representative OMIE daily profile stored in the repository, not a same-day market file for every analyzed charging day.
 - Grid validation is intentionally simplified. The pandapower model is a compact two-bus network with one transformer, designed for relative scenario comparison rather than full feeder replication.
-- The repository contains both current and older workflows. If you want the most complete and reproducible path, use [paper_analysis.py](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/paper_analysis.py).
+- The repository contains both current and older workflows. If you want the most complete and reproducible path, use [paper_analysis.py](paper_analysis.py).
 - Some committed result files may be artifacts from earlier runs and not all are necessarily regenerated by the latest version of the main script.
 
 ## Recommended Starting Points
 
-- If you want to reproduce the paper analysis, start with [paper_analysis.py](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/paper_analysis.py).
-- If you want to understand the optimization model, read [ev_smart_charging_sessions.py](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/ev_smart_charging_sessions.py).
-- If you want to understand how sessions are cleaned and clipped to a daily horizon, read [loaders/sessions.py](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/loaders/sessions.py).
-- If you want the manuscript source, use [Paper Latex/conference_101719.tex](/Users/natomanzolli/Documents/GitHub/EV-Charging-Grid-Simulator/Paper%20Latex/conference_101719.tex).
+- If you want to reproduce the paper analysis, start with [paper_analysis.py](paper_analysis.py).
+- If you want to understand the optimization model, read [ev_smart_charging_sessions.py](ev_smart_charging_sessions.py).
+- If you want to understand how sessions are cleaned and clipped to a daily horizon, read [loaders/sessions.py](loaders/sessions.py).
+- If you want the manuscript source, use [Paper Latex/conference_101719.tex](Paper%20Latex/conference_101719.tex).
 
 ## Forecast-driven charging replay
 
